@@ -24,6 +24,7 @@ from src.engine.serializer import (
     bond_spec_from_dict,
     clearing_report_to_dict,
     pricing_result_to_dict,
+    yield_curve_from_payload,
 )
 from src.market.elasticity import DemandElasticityModel
 from src.market.workload import generate_adversarial_portfolio
@@ -106,7 +107,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     sample_path = Path(args.input)
     payload = json.loads(sample_path.read_text(encoding="utf-8"))
     settlement = date.fromisoformat(payload["settlement_date"])
-    curve = default_indian_gsec_curve(settlement)
+    curve = yield_curve_from_payload(payload, settlement)
 
     print("=" * 78)
     print("YUBI HIGH-PRECISION BOND PRICING ENGINE — END-TO-END EXECUTION")
@@ -207,12 +208,13 @@ def cmd_bench(args: argparse.Namespace) -> int:
 def cmd_price(args: argparse.Namespace) -> int:
     raw = json.loads(Path(args.input).read_text(encoding="utf-8"))
     settlement = date.fromisoformat(raw["settlement_date"])
-    curve = default_indian_gsec_curve(settlement)
+    curve = yield_curve_from_payload(raw, settlement)
     outputs = []
     for item in raw["bonds"]:
         spec = bond_spec_from_dict(item)
-        mkt_ytm = Decimal(str(item["market_ytm"])) if "market_ytm" in item else None
-        res = price_bond_full(spec, settlement, ytm=mkt_ytm, curve=curve)
+        mkt_ytm = Decimal(str(item["market_ytm"])) if item.get("market_ytm") not in (None, "") else None
+        mkt_price = Decimal(str(item["market_dirty_price"])) if item.get("market_dirty_price") not in (None, "") else None
+        res = price_bond_full(spec, settlement, ytm=mkt_ytm, curve=curve, market_dirty_price=mkt_price)
         outputs.append(pricing_result_to_dict(res))
     print(json.dumps({"settlement_date": settlement.isoformat(), "results": outputs}, indent=2))
     return 0

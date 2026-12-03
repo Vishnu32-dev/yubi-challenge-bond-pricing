@@ -19,6 +19,31 @@ from src.engine.types import (
     StubType,
 )
 from src.market.elasticity import MarketClearingReport
+from src.market.yield_curve import CurvePoint, YieldCurve, default_indian_gsec_curve
+
+
+def _parse_frequency(val: Any) -> Frequency:
+    if isinstance(val, str) and not val.strip().lstrip("-").isdigit():
+        key = val.strip().upper()
+        if key in Frequency.__members__:
+            return Frequency[key]
+        raise ValueError(f"Unsupported frequency '{val}'")
+    return Frequency(int(val))
+
+
+def yield_curve_from_payload(payload: dict[str, Any], settlement: date) -> YieldCurve:
+    """Build YieldCurve from custom JSON knots if provided, else parametric Nelson-Siegel curve."""
+    raw_curve = payload.get("yield_curve")
+    if raw_curve:
+        pts = [
+            CurvePoint(
+                tenor_years=Decimal(str(pt["tenor_years"])),
+                zero_rate=Decimal(str(pt["zero_rate"])),
+            )
+            for pt in raw_curve
+        ]
+        return YieldCurve(reference_date=settlement, points=pts, name=str(payload.get("curve_name", "CUSTOM_CURVE")))
+    return default_indian_gsec_curve(settlement)
 
 
 def bond_spec_from_dict(raw: dict[str, Any]) -> BondSpec:
@@ -50,7 +75,7 @@ def bond_spec_from_dict(raw: dict[str, Any]) -> BondSpec:
         maturity_date=date.fromisoformat(raw["maturity_date"]),
         face_value=Decimal(str(raw.get("face_value", "100.00"))),
         coupon_rate=Decimal(str(raw.get("coupon_rate", "0.00"))),
-        frequency=Frequency(int(raw.get("frequency", 2))),
+        frequency=_parse_frequency(raw.get("frequency", 2)),
         day_count=DayCountConvention(str(raw.get("day_count", "ACT/ACT_ICMA"))),
         bdc=BusinessDayConvention(str(raw.get("bdc", "MODIFIED_FOLLOWING"))),
         calendar_id=str(raw.get("calendar_id", "IN_MUMBAI")),

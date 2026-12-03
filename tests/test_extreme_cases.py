@@ -26,6 +26,7 @@ from src.engine.pricer import (
     solve_z_spread_exact,
 )
 from src.engine.schedule import build_cash_flow_schedule
+from src.engine.serializer import bond_spec_from_dict, yield_curve_from_payload
 from src.engine.types import (
     BondSpec,
     BusinessDayConvention,
@@ -259,6 +260,34 @@ class TestExtremeCases(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=2)
+
+    def test_unseen_custom_curve_and_string_frequency_parsing(self) -> None:
+        settlement = date(2026, 12, 7)
+        payload = {
+            "settlement_date": "2026-12-07",
+            "curve_name": "UNSEEN_STRESS_CURVE",
+            "yield_curve": [
+                {"tenor_years": "0.5", "zero_rate": "0.0950"},
+                {"tenor_years": "5.0", "zero_rate": "0.1050"},
+                {"tenor_years": "10.0", "zero_rate": "0.1120"},
+            ],
+            "bonds": [
+                {
+                    "isin": "UNSEEN_STR_FREQ",
+                    "issue_date": "2026-01-15",
+                    "maturity_date": "2031-01-15",
+                    "coupon_rate": "0.1000",
+                    "frequency": "QUARTERLY",
+                    "day_count": "ACT/365F",
+                }
+            ],
+        }
+        curve = yield_curve_from_payload(payload, settlement)
+        spec = bond_spec_from_dict(payload["bonds"][0])
+        self.assertEqual(spec.frequency, Frequency.QUARTERLY)
+        res = price_bond_full(spec, settlement, curve=curve)
+        self.assertGreater(res.dirty_price, Decimal("95"))
+        self.assertLess(abs(res.z_spread_bps), Decimal("1e-4"))
 
 
 if __name__ == "__main__":
