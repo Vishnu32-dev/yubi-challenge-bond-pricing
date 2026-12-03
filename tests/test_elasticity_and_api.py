@@ -104,6 +104,18 @@ class TestElasticityAndAPI(unittest.TestCase):
                 body = json.loads(resp.read().decode("utf-8"))
                 self.assertGreater(body["pricing"]["dirty_price"], 100.0)
                 self.assertLess(body["market_clearing"]["point_price_elasticity_at_clearing"], 0.0)
+                self.assertEqual(len(body["shock_ladder"]), 9)
+                self.assertEqual(len(body["yield_curve"]), 11)
+                self.assertEqual(len(body["cohorts"]), 4)
+                self.assertAlmostEqual(sum(c["share_pct"] for c in body["cohorts"]), 100.0, delta=0.2)
+                self.assertTrue(all(inv["passed"] for inv in body["invariants"]))
+                pv_sum = sum(cf["pv"] for cf in body["pricing"]["cash_flows"])
+                self.assertAlmostEqual(pv_sum, body["pricing"]["dirty_price"], delta=1e-3)
+
+            with urlopen(f"http://127.0.0.1:{port}/api/portfolio", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                pf = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(len(pf["portfolio"]), 6)
 
             # Invalid maturity <= issue_date must cleanly return HTTP 400
             bad_req = Request(

@@ -70,4 +70,4 @@ make run      # or: python -m src.cli run
   # With Docker:
   docker run --rm -p 8000:8000 yubi-bond-engine python -m src.cli serve --host 0.0.0.0 --port 8000
   ```
-  Endpoints: `GET /` (Workstation UI), `GET /api/health`, `GET /api/sample`, `POST /api/price`, `POST /api/benchmark`.
+  Endpoints: `GET /` (Multi-Tab 3D Workstation UI), `GET /api/health`, `GET /api/sample`, `GET /api/portfolio`, `POST /api/price`, `POST /api/benchmark`.

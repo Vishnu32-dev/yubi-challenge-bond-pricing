@@ -3,213 +3,345 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yubi Fixed-Income 3D Pricing &amp; Elasticity Workstation</title>
+  <title>Yubi 3D Fixed-Income Pricing &amp; Elasticity Terminal</title>
   <style>
     :root {
-      --bg: #050814;
-      --panel: rgba(13, 20, 38, 0.78);
-      --panel-solid: #0f172a;
-      --panel-2: rgba(23, 33, 58, 0.85);
-      --border: rgba(100, 116, 139, 0.28);
-      --border-glow: rgba(56, 189, 248, 0.45);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --green: #34d399;
+      --bg: #09090b;
+      --bg-glow-1: rgba(245, 158, 11, 0.12);
+      --bg-glow-2: rgba(16, 185, 129, 0.09);
+      --bg-glow-3: rgba(244, 63, 94, 0.08);
+      --grid-line: rgba(245, 158, 11, 0.035);
+      --panel: rgba(18, 19, 24, 0.86);
+      --panel-2: rgba(28, 30, 38, 0.92);
+      --panel-hover: rgba(39, 41, 52, 0.95);
+      --border: rgba(161, 161, 170, 0.2);
+      --border-glow: rgba(245, 158, 11, 0.48);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-2: #fb923c;
+      --accent-contrast: #120b02;
+      --green: #10b981;
+      --red: #f43f5e;
       --amber: #fbbf24;
-      --red: #f87171;
+      --canvas-bg-1: #181410;
+      --canvas-bg-2: #08080a;
+      --surf-r0: 155; --surf-g0: 62;  --surf-b0: 28;
+      --surf-r1: 245; --surf-g1: 185; --surf-b1: 56;
+      --wire-rgba: 253, 224, 71;
     }
+    body[data-theme="emerald"] {
+      --bg: #050a08;
+      --bg-glow-1: rgba(16, 185, 129, 0.13);
+      --bg-glow-2: rgba(132, 204, 22, 0.08);
+      --bg-glow-3: rgba(245, 158, 11, 0.07);
+      --grid-line: rgba(16, 185, 129, 0.035);
+      --panel: rgba(11, 19, 16, 0.88);
+      --panel-2: rgba(18, 30, 25, 0.92);
+      --panel-hover: rgba(26, 44, 36, 0.95);
+      --border: rgba(110, 231, 183, 0.18);
+      --border-glow: rgba(16, 185, 129, 0.5);
+      --accent: #10b981;
+      --accent-2: #84cc16;
+      --accent-contrast: #03150e;
+      --canvas-bg-1: #0c1914;
+      --canvas-bg-2: #040806;
+      --surf-r0: 18; --surf-g0: 92;  --surf-b0: 72;
+      --surf-r1: 132; --surf-g1: 225; --surf-b1: 110;
+      --wire-rgba: 167, 243, 208;
+    }
+    body[data-theme="copper"] {
+      --bg: #0c0709;
+      --bg-glow-1: rgba(244, 63, 94, 0.13);
+      --bg-glow-2: rgba(251, 146, 60, 0.10);
+      --bg-glow-3: rgba(245, 158, 11, 0.07);
+      --grid-line: rgba(251, 113, 133, 0.035);
+      --panel: rgba(22, 14, 17, 0.88);
+      --panel-2: rgba(34, 21, 26, 0.92);
+      --panel-hover: rgba(48, 30, 37, 0.95);
+      --border: rgba(251, 113, 133, 0.20);
+      --border-glow: rgba(251, 146, 60, 0.52);
+      --accent: #fb7185;
+      --accent-2: #fb923c;
+      --accent-contrast: #1a060a;
+      --canvas-bg-1: #1b0f14;
+      --canvas-bg-2: #090507;
+      --surf-r0: 130; --surf-g0: 36;  --surf-b0: 66;
+      --surf-r1: 251; --surf-g1: 165; --surf-b1: 95;
+      --wire-rgba: 253, 186, 116;
+    }
+    body[data-theme="daylight"] {
+      --bg: #f3f1ec;
+      --bg-glow-1: rgba(217, 119, 6, 0.10);
+      --bg-glow-2: rgba(5, 150, 105, 0.08);
+      --bg-glow-3: rgba(225, 29, 72, 0.06);
+      --grid-line: rgba(24, 24, 27, 0.04);
+      --panel: rgba(255, 255, 255, 0.90);
+      --panel-2: rgba(244, 242, 237, 0.96);
+      --panel-hover: rgba(235, 232, 224, 0.98);
+      --border: rgba(24, 24, 27, 0.14);
+      --border-glow: rgba(217, 119, 6, 0.55);
+      --text: #18181b;
+      --muted: #52525b;
+      --accent: #d97706;
+      --accent-2: #b45309;
+      --accent-contrast: #ffffff;
+      --green: #059669;
+      --red: #e11d48;
+      --canvas-bg-1: #1f1c18;
+      --canvas-bg-2: #12100e;
+      --surf-r0: 155; --surf-g0: 62;  --surf-b0: 28;
+      --surf-r1: 245; --surf-g1: 185; --surf-b1: 56;
+      --wire-rgba: 253, 224, 71;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.14), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.08), transparent 45%),
+        radial-gradient(circle at 10% 8%, var(--bg-glow-1), transparent 38%),
+        radial-gradient(circle at 90% 14%, var(--bg-glow-2), transparent 42%),
+        radial-gradient(circle at 50% 95%, var(--bg-glow-3), transparent 46%),
         var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 18px 22px 32px;
+      padding: 16px 20px 36px;
       min-height: 100vh;
-      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
     }
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 38px 38px;
       pointer-events: none;
       z-index: -1;
     }
-    .container { max-width: 1440px; margin: 0 auto; }
+    .container { max-width: 1480px; margin: 0 auto; }
+
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 14px; padding: 14px 18px;
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      gap: 12px; padding: 14px 18px;
+      background: var(--panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 14px;
+      margin-bottom: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .orb {
       width: 14px; height: 14px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #a5f3fc, #0284c7);
-      box-shadow: 0 0 16px #38bdf8;
+      background: radial-gradient(circle at 35% 35%, #fff7ed, var(--accent));
+      box-shadow: 0 0 16px var(--accent);
       animation: pulseOrb 2.4s ease-in-out infinite;
     }
     @keyframes pulseOrb {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 12px #38bdf8; }
-      50% { transform: scale(1.18); box-shadow: 0 0 24px #34d399; }
+      0%, 100% { transform: scale(1); box-shadow: 0 0 12px var(--accent); }
+      50% { transform: scale(1.2); box-shadow: 0 0 24px var(--green); }
     }
-    h1 { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; }
-    .sub { font-size: 0.8rem; color: var(--muted); }
+    h1 { font-size: 1.24rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      background: rgba(56, 189, 248, 0.12); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 11px;
-      border-radius: 999px; font-size: 0.74rem; font-weight: 600;
-      cursor: pointer; transition: all 0.2s ease;
-    }
-    .pill:hover { background: rgba(56, 189, 248, 0.24); transform: translateY(-1px); }
-    .pill.live { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.35); cursor: default; }
 
-    .layout { display: grid; grid-template-columns: 370px 1fr; gap: 18px; }
-    @media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
+    .pill {
+      background: rgba(245, 158, 11, 0.12); color: var(--accent);
+      border: 1px solid var(--border-glow); padding: 5px 11px;
+      border-radius: 999px; font-size: 0.73rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease; user-select: none;
+    }
+    .pill:hover { transform: translateY(-1px); filter: brightness(1.15); }
+    .pill.live { background: rgba(16, 185, 129, 0.14); color: var(--green); border-color: rgba(16, 185, 129, 0.4); cursor: default; }
+    .theme-select {
+      width: auto; padding: 4px 10px; font-size: 0.74rem; border-radius: 999px;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    }
+
+    .layout { display: grid; grid-template-columns: 375px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      transition: border-color 0.25s ease, transform 0.25s ease;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      transition: border-color 0.25s ease;
     }
     .card:hover { border-color: var(--border-glow); }
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;
-    }
-    .card h2 {
-      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--muted); font-weight: 700;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    label { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 3px; }
     input, select {
       width: 100%; background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.84rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.82rem;
     }
-    input:focus, select:focus {
-      outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2); }
+
+    details.adv {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; background: var(--panel-2);
     }
+    details.adv summary {
+      cursor: pointer; font-size: 0.76rem; font-weight: 600; color: var(--accent);
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.adv[open] summary { margin-bottom: 10px; }
+
     .btn-row { display: flex; gap: 10px; margin-top: 14px; }
     button {
-      flex: 1; background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #04101d; font-weight: 700; border: none; border-radius: 9px;
-      padding: 10px 12px; cursor: pointer; font-size: 0.84rem;
-      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+      flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-contrast); font-weight: 700; border: none; border-radius: 9px;
+      padding: 10px 12px; cursor: pointer; font-size: 0.83rem;
+      transition: transform 0.15s ease, filter 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     }
     button:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    button:active { transform: translateY(0); }
     button.secondary {
       background: var(--panel-2); color: var(--text);
       border: 1px solid var(--border); box-shadow: none;
     }
     button.mini { flex: 0 0 auto; padding: 4px 10px; font-size: 0.72rem; border-radius: 6px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
     .kpi {
-      position: relative; overflow: hidden;
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative; overflow: hidden; cursor: pointer;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .kpi:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.45); }
+    .kpi:hover { transform: translateY(-2px); border-color: var(--border-glow); background: var(--panel-hover); }
     .kpi::after {
       content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
-      transform: skewX(-20deg); transition: left 0.6s ease;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+      transform: skewX(-20deg); transition: left 0.55s ease;
     }
     .kpi.flash::after { left: 150%; }
-    .kpi .label { font-size: 0.72rem; color: var(--muted); }
-    .kpi .value {
-      font-size: 1.22rem; font-weight: 700; margin-top: 3px;
-      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    .kpi .label { font-size: 0.71rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .kpi .value { font-size: 1.18rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi .delta { font-size: 0.69rem; color: var(--accent); margin-top: 2px; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      background: var(--panel); padding: 6px; border-radius: 12px; border: 1px solid var(--border);
     }
-    .kpi .delta { font-size: 0.7rem; color: var(--accent); margin-top: 2px; }
+    .tab-btn {
+      flex: 1 1 auto; background: transparent; color: var(--muted); box-shadow: none;
+      padding: 8px 14px; font-size: 0.8rem; border-radius: 8px; font-weight: 600;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-contrast);
+    }
+    .tab-pane { display: none; animation: fadeIn 0.25s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .viz-row { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 1120px) { .viz-row { grid-template-columns: 1fr; } }
 
     .canvas-box {
-      position: relative; width: 100%; height: 300px;
-      background: radial-gradient(circle at 50% 45%, #0f1b35, #060a17);
+      position: relative; width: 100%; height: 310px;
+      background: radial-gradient(circle at 50% 45%, var(--canvas-bg-1), var(--canvas-bg-2));
       border-radius: 10px; border: 1px solid var(--border); overflow: hidden;
     }
     canvas { display: block; width: 100%; height: 100%; }
     .canvas-hint {
-      position: absolute; bottom: 8px; left: 10px; font-size: 0.7rem;
-      color: rgba(148, 163, 184, 0.85); pointer-events: none;
-      background: rgba(5, 8, 20, 0.6); padding: 2px 8px; border-radius: 6px;
+      position: absolute; bottom: 8px; left: 10px; font-size: 0.69rem;
+      color: rgba(228, 228, 231, 0.82); pointer-events: none;
+      background: rgba(9, 9, 11, 0.65); padding: 3px 8px; border-radius: 6px;
     }
     .tooltip {
       position: absolute; pointer-events: none; display: none;
-      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border-glow);
-      border-radius: 8px; padding: 7px 10px; font-size: 0.74rem; color: var(--text);
+      background: rgba(18, 19, 24, 0.96); border: 1px solid var(--border-glow);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.73rem; color: #fafafa;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); z-index: 10; white-space: nowrap;
     }
 
-    .bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 980px) { .bottom-row { grid-template-columns: 1fr; } }
-
-    .table-wrap { max-height: 270px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
-    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid rgba(51, 65, 85, 0.45); }
-    th { position: sticky; top: 0; background: #162036; color: var(--muted); font-weight: 600; z-index: 2; }
+    .table-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.77rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; z-index: 2; }
     th:first-child, td:first-child { text-align: left; }
-    tr:hover td { background: rgba(56, 189, 248, 0.06); }
-    .status { font-size: 0.8rem; color: var(--green); margin-top: 10px; min-height: 20px; }
+    tbody tr { cursor: pointer; transition: background 0.15s ease; }
+    tbody tr:hover td { background: rgba(245, 158, 11, 0.09); }
+    tbody tr.selected td { background: rgba(245, 158, 11, 0.16); }
+
+    .drawer {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: var(--panel-2); border: 1px solid var(--border-glow);
+      display: none;
+    }
+    .drawer.open { display: block; animation: fadeIn 0.2s ease; }
+    .drawer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; font-size: 0.78rem; }
+    @media (max-width: 760px) { .drawer-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .cohort-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .cohort-grid { grid-template-columns: repeat(2, 1fr); } }
+    .cohort-card {
+      padding: 12px; border-radius: 10px; background: var(--panel-2);
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.2s ease;
+    }
+    .cohort-card:hover, .cohort-card.selected { border-color: var(--accent); transform: translateY(-2px); }
+
+    .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 900px) { .inv-grid { grid-template-columns: 1fr; } }
+    .inv-card {
+      padding: 11px 12px; border-radius: 10px; background: var(--panel-2);
+      border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.78rem;
+    }
+    .inv-card.fail { border-color: var(--red); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      max-width: 620px; width: 100%; background: var(--panel); border: 1px solid var(--border-glow);
+      border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .status { font-size: 0.78rem; color: var(--green); margin-top: 10px; min-height: 20px; }
     .status.err { color: var(--red); }
     .bench-box {
       margin-top: 10px; padding: 10px; border-radius: 8px;
-      background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
-      font-size: 0.76rem; color: var(--muted); display: none;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 0.75rem; color: var(--muted); display: none;
     }
-    .bench-box.show { display: block; animation: fadeIn 0.3s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .bench-box.show { display: block; }
   </style>
 </head>
-<body>
+<body data-theme="obsidian">
 <div class="container">
   <header>
     <div class="brand">
       <div class="orb"></div>
       <div>
         <h1>Yubi 3D Fixed-Income Pricing &amp; Elasticity Terminal</h1>
-        <div class="sub">Decimal(28) Reference Oracle • SIMD Float64 Batch Kernel • Real-Time 3D Valuation Surface</div>
+        <div class="sub">Decimal(28) Reference Oracle • SIMD Float64 Kernel • Multi-Cohort Equilibrium Desk</div>
       </div>
     </div>
     <div class="header-actions">
-      <span class="pill" id="btnNegYield">Stress: -1.5% Yield</span>
-      <span class="pill" id="btnDemandShock">Stress: 0.70x Demand</span>
-      <span class="pill" id="btnRateShock">Stress: +200bps Curve</span>
+      <select id="themeSelect" class="theme-select" title="Switch Desk Theme">
+        <option value="obsidian" selected>Theme: Obsidian Gold</option>
+        <option value="emerald">Theme: Terminal Emerald</option>
+        <option value="copper">Theme: Crimson Copper</option>
+        <option value="daylight">Theme: Paper Daylight</option>
+      </select>
+      <span class="pill" id="btnNegYield">Shock: -1.5% Yield</span>
+      <span class="pill" id="btnDemandShock">Shock: 0.70x Demand</span>
+      <span class="pill" id="btnRateShock">Shock: +200bps Curve</span>
       <span class="pill live">● Engine Deterministic</span>
     </div>
   </header>
 
   <div class="layout">
+    <!-- Left Structuring Panel -->
     <div class="card">
       <div class="card-header">
-        <h2>Term Sheet &amp; Market Controls</h2>
+        <h2>Term Sheet &amp; Structuring</h2>
+        <button class="secondary mini" id="resetPresetBtn">Reset</button>
       </div>
       <div style="margin-bottom:10px;">
         <label>Institutional Instrument Preset</label>
@@ -264,6 +396,35 @@
         <div><label>Curve Shift (bps)</label><input id="curveShift" type="number" step="5" value="0" /></div>
         <div><label>Demand Multiplier</label><input id="demandMult" type="number" step="0.05" value="1.00" /></div>
       </div>
+
+      <details class="adv">
+        <summary>Advanced Structuring (Options, Stubs, Ex-Div) <span>▾</span></summary>
+        <div class="form-grid">
+          <div>
+            <label>Stub Rule</label>
+            <select id="stubType">
+              <option value="SHORT_FRONT" selected>Short Front</option>
+              <option value="LONG_FRONT">Long Front</option>
+              <option value="SHORT_BACK">Short Back</option>
+              <option value="LONG_BACK">Long Back</option>
+              <option value="NONE">None</option>
+            </select>
+          </div>
+          <div><label>Ex-Dividend Days</label><input id="exDivDays" type="number" min="0" max="30" value="0" /></div>
+          <div><label>FRN Spread (bps)</label><input id="spreadBps" type="number" step="5" value="0" /></div>
+          <div><label>Issue Size (Units)</label><input id="issueSizeUnits" type="number" step="50000" value="2000000" /></div>
+          <div>
+            <label>Embedded Option</label>
+            <select id="optType">
+              <option value="NONE" selected>None (Option-Free)</option>
+              <option value="CALL">Callable</option>
+              <option value="PUT">Puttable</option>
+            </select>
+          </div>
+          <div><label>Option Strike /100</label><input id="optStrike" type="number" step="0.5" value="100.00" /></div>
+        </div>
+      </details>
+
       <div class="btn-row">
         <button id="priceBtn">Price &amp; Clear Book</button>
         <button id="benchBtn" class="secondary">Run 10k SIMD Stress</button>
@@ -272,114 +433,287 @@
       <div id="benchBox" class="bench-box"></div>
     </div>
 
+    <!-- Right Interactive Multi-View Desk -->
     <div>
       <div class="kpis">
-        <div class="kpi"><div class="label">Dirty Price</div><div id="kpiDirty" class="value">—</div><div id="kpiDirtySub" class="delta">PV at Settlement</div></div>
-        <div class="kpi"><div class="label">Clean Price</div><div id="kpiClean" class="value">—</div><div id="kpiCleanSub" class="delta">Dirty − Accrued</div></div>
-        <div class="kpi"><div class="label">Accrued Interest</div><div id="kpiAccrued" class="value">—</div><div id="kpiAccSub" class="delta">Day-Count Exact</div></div>
-        <div class="kpi"><div class="label">Mod. Duration / DV01</div><div id="kpiDur" class="value">—</div><div id="kpiDurSub" class="delta">1bp Price Sensitivity</div></div>
-        <div class="kpi"><div class="label">Convexity</div><div id="kpiConv" class="value">—</div><div id="kpiConvSub" class="delta">Curvature Risk</div></div>
-        <div class="kpi"><div class="label">Z-Spread (bps)</div><div id="kpiZ" class="value">—</div><div id="kpiZSub" class="delta">Over Benchmark Curve</div></div>
-        <div class="kpi"><div class="label">Clearing Price / Yield</div><div id="kpiClear" class="value">—</div><div id="kpiClearSub" class="delta">Q(P*) = Issue Size</div></div>
-        <div class="kpi"><div class="label">Price Elasticity (ε)</div><div id="kpiElast" class="value">—</div><div id="kpiElastSub" class="delta">d(ln Q) / d(ln P)</div></div>
+        <div class="kpi" data-kpi="dirty"><div class="label">Dirty Price <span>ⓘ</span></div><div id="kpiDirty" class="value">—</div><div id="kpiDirtySub" class="delta">Click for breakdown</div></div>
+        <div class="kpi" data-kpi="clean"><div class="label">Clean Price <span>ⓘ</span></div><div id="kpiClean" class="value">—</div><div class="delta">Dirty − Accrued</div></div>
+        <div class="kpi" data-kpi="accrued"><div class="label">Accrued Interest <span>ⓘ</span></div><div id="kpiAccrued" class="value">—</div><div class="delta">Exact Day-Count</div></div>
+        <div class="kpi" data-kpi="dur"><div class="label">Mod. Duration / DV01 <span>ⓘ</span></div><div id="kpiDur" class="value">—</div><div class="delta">Click for Taylor check</div></div>
+        <div class="kpi" data-kpi="conv"><div class="label">Convexity <span>ⓘ</span></div><div id="kpiConv" class="value">—</div><div class="delta">2nd-order curvature</div></div>
+        <div class="kpi" data-kpi="z"><div class="label">Z-Spread (bps) <span>ⓘ</span></div><div id="kpiZ" class="value">—</div><div class="delta">Over Benchmark Curve</div></div>
+        <div class="kpi" data-kpi="clear"><div class="label">Clearing Price / Yield <span>ⓘ</span></div><div id="kpiClear" class="value">—</div><div class="delta">Q(P*) = Issue Size</div></div>
+        <div class="kpi" data-kpi="elast"><div class="label">Price Elasticity (ε) <span>ⓘ</span></div><div id="kpiElast" class="value">—</div><div class="delta">d(ln Q) / d(ln P)</div></div>
       </div>
 
-      <div class="viz-row">
-        <div class="card">
-          <div class="card-header">
-            <h2>3D Interactive Price–Yield–Duration Surface</h2>
-            <div style="display:flex; gap:6px;">
-              <button class="secondary mini" id="toggleOrbitBtn">Auto-Orbit: ON</button>
-              <button class="secondary mini" id="resetCamBtn">Reset 3D</button>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-3d">3D Surface &amp; Cash Flows</button>
+        <button class="tab-btn" data-tab="tab-curve">Term Structure &amp; Shock Ladder</button>
+        <button class="tab-btn" data-tab="tab-cohorts">Demand Elasticity &amp; Cohorts</button>
+        <button class="tab-btn" data-tab="tab-audit">Portfolio Matrix &amp; Invariants</button>
+      </div>
+
+      <!-- TAB 1: 3D Surface & Cash Flows -->
+      <div id="tab-3d" class="tab-pane active">
+        <div class="viz-row">
+          <div class="card">
+            <div class="card-header">
+              <h2>3D Interactive Price–Yield–Duration Surface</h2>
+              <div style="display:flex; gap:6px;">
+                <button class="secondary mini" id="toggleOrbitBtn">Auto-Orbit: ON</button>
+                <button class="secondary mini" id="resetCamBtn">Reset 3D</button>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="surface3d"></canvas>
+              <div class="canvas-hint">Drag to orbit 3D surface • Scroll to zoom • Green beacon = current bond valuation</div>
             </div>
           </div>
-          <div class="canvas-box">
-            <canvas id="surface3d"></canvas>
-            <div class="canvas-hint">Drag to orbit 3D surface • Scroll to zoom • Pulsing beacon = live valuation</div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>3D Cash-Flow &amp; PV Waterfall</h2>
+              <span style="font-size:0.71rem; color:var(--muted);">Click any 3D pillar or row to inspect</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="cf3d"></canvas>
+              <div id="cfTooltip" class="tooltip"></div>
+              <div class="canvas-hint">Gold/Amber: Stub • Copper/Cyan: Coupon • Emerald: Principal</div>
+            </div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2>Demand Elasticity &amp; Clearing Gauge</h2>
-            <span id="btcTag" style="font-size:0.74rem; color:var(--green); font-weight:600;">Bid/Cover: —</span>
-          </div>
-          <div class="canvas-box">
-            <canvas id="elasticityCanvas"></canvas>
-            <div class="canvas-hint">Institutional Demand Q(P) vs Issue Supply Ceiling</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bottom-row">
-        <div class="card">
-          <div class="card-header">
-            <h2>3D Cash-Flow Waterfall Pillars</h2>
-            <span style="font-size:0.72rem; color:var(--muted);">Cyan: Coupon • Emerald: Principal • Amber: Stub</span>
-          </div>
-          <div class="canvas-box" style="height:270px;">
-            <canvas id="cf3d"></canvas>
-            <div id="cfTooltip" class="tooltip"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Adjusted Cash-Flow Schedule</h2>
+            <h2>Cash-Flow Schedule &amp; Present Value Attribution</h2>
             <span id="cfCountTag" style="font-size:0.72rem; color:var(--muted);">0 periods</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>#</th><th>Pay Date</th><th>DCF</th><th>Coupon</th><th>Principal</th><th>Total</th></tr>
+                <tr><th>#</th><th>Pay Date</th><th>DCF</th><th>Coupon</th><th>Principal</th><th>Total CF</th><th>PV</th><th>PV Share</th><th>Status</th></tr>
               </thead>
               <tbody id="cfBody"></tbody>
             </table>
           </div>
+          <div id="cfDrawer" class="drawer">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong id="cfDrawerTitle" style="color:var(--accent);">Period Inspector</strong>
+              <button class="secondary mini" onclick="document.getElementById('cfDrawer').classList.remove('open')">Close</button>
+            </div>
+            <div id="cfDrawerBody" class="drawer-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Term Structure & Shock Ladder -->
+      <div id="tab-curve" class="tab-pane">
+        <div class="viz-row">
+          <div class="card">
+            <div class="card-header">
+              <h2>Benchmark Zero vs. 1Y Forward Curve</h2>
+              <span style="font-size:0.72rem; color:var(--muted);">Nelson-Siegel Sovereign Curve + Parallel Shift</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="curveCanvas"></canvas>
+              <div class="canvas-hint">Solid: Continuous Zero Rate (%) • Dashed: Implied 1Y Forward Rate (%)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Exact Repricing vs. 2nd-Order Taylor P&amp;L</h2>
+              <span style="font-size:0.72rem; color:var(--muted);">Click any shock row to apply yield</span>
+            </div>
+            <div class="table-wrap" style="max-height:310px;">
+              <table>
+                <thead>
+                  <tr><th>Shock</th><th>YTM %</th><th>Dirty P</th><th>Actual P&amp;L%</th><th>Taylor P&amp;L%</th><th>ModDur</th></tr>
+                </thead>
+                <tbody id="shockBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Demand Elasticity & Cohorts -->
+      <div id="tab-cohorts" class="tab-pane">
+        <div class="cohort-grid" id="cohortCards"></div>
+        <div class="viz-row">
+          <div class="card">
+            <div class="card-header">
+              <h2>Aggregate &amp; Cohort Demand Curve Q(P)</h2>
+              <span id="btcTag" style="font-size:0.74rem; color:var(--green); font-weight:600;">Bid/Cover: —</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="elasticityCanvas"></canvas>
+              <div class="canvas-hint">Click a cohort card above to highlight its individual demand contribution</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Price &amp; Yield Elasticity Grid</h2>
+              <span style="font-size:0.72rem; color:var(--muted);">Book-building sample equilibrium points</span>
+            </div>
+            <div class="table-wrap" style="max-height:310px;">
+              <table>
+                <thead>
+                  <tr><th>Price</th><th>Yield %</th><th>Demand</th><th>Bid/Cov</th><th>ε_P</th><th>ε_Y</th></tr>
+                </thead>
+                <tbody id="elastBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Portfolio Matrix & Invariants -->
+      <div id="tab-audit" class="tab-pane">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <h2>Cross-Instrument Portfolio Valuation Matrix (Click Any Row to Load)</h2>
+            <button class="secondary mini" id="refreshPortfolioBtn">Refresh Portfolio</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ISIN</th><th>Instrument</th><th>Type</th><th>Day Count</th><th>Dirty</th><th>YTM %</th><th>ModDur</th><th>Z-Spread</th><th>Clear P*</th><th>ε_P</th></tr>
+              </thead>
+              <tbody id="portfolioBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Mathematical Invariant Proof Console</h2>
+            <span style="font-size:0.72rem; color:var(--green);">Verified on every valuation request</span>
+          </div>
+          <div class="inv-grid" id="invariantCards"></div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- KPI Formula & Sensitivity Inspector Modal -->
+<div id="kpiModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-header">
+      <h2 id="modalTitle" style="color:var(--accent); font-size:0.95rem;">Analytical Inspector</h2>
+      <button class="secondary mini" id="closeModalBtn">Close</button>
+    </div>
+    <div id="modalBody" style="font-size:0.84rem; line-height:1.6;"></div>
+  </div>
+</div>
+
 <script>
   let samplePayload = null;
   let activeExtra = {};
-  let latestPricing = null;
-  let latestClearing = null;
+  let latestData = null;
+  let selectedCohort = null;
+  let selectedCfIdx = -1;
 
-  // ---------- Animated Numeric KPI Interpolator ----------
+  // Theme switching
+  document.getElementById('themeSelect').onchange = (e) => {
+    const val = e.target.value;
+    if (val === 'obsidian') document.body.removeAttribute('data-theme');
+    else document.body.setAttribute('data-theme', val);
+  };
+
+  function getCssVar(name) {
+    return getComputedStyle(document.body).getPropertyValue(name).trim();
+  }
+
+  // Tab navigation
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'tab-audit') loadPortfolioMatrix();
+      if (btn.dataset.tab === 'tab-curve') renderYieldCurveChart();
+    };
+  });
+  window.addEventListener('resize', () => { if (latestData) renderYieldCurveChart(); });
+
+  // Animated Numeric KPIs
   const kpiState = {};
   function animateKpi(id, targetText, numericVal, formatter) {
     const el = document.getElementById(id);
     const card = el.closest('.kpi');
-    if (card) {
-      card.classList.remove('flash');
-      void card.offsetWidth;
-      card.classList.add('flash');
-    }
-    if (numericVal === null || Number.isNaN(numericVal)) {
-      el.textContent = targetText;
-      return;
-    }
+    if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+    if (numericVal === null || Number.isNaN(numericVal)) { el.textContent = targetText; return; }
     const startVal = kpiState[id] !== undefined ? kpiState[id] : numericVal;
     const t0 = performance.now();
-    const dur = 420;
     function step(now) {
-      const u = Math.min(1, (now - t0) / dur);
+      const u = Math.min(1, (now - t0) / 380);
       const eased = 1 - Math.pow(1 - u, 3);
-      const cur = startVal + (numericVal - startVal) * eased;
-      el.textContent = formatter(cur);
+      el.textContent = formatter(startVal + (numericVal - startVal) * eased);
       if (u < 1) requestAnimationFrame(step);
       else { kpiState[id] = numericVal; el.textContent = targetText; }
     }
     requestAnimationFrame(step);
   }
 
-  // ---------- Real-Time 3D Price-Yield-Maturity Surface ----------
+  // KPI Click-through Modal Inspector
+  document.querySelectorAll('.kpi').forEach(card => {
+    card.onclick = () => {
+      if (!latestData) return;
+      const p = latestData.pricing;
+      const c = latestData.market_clearing;
+      const kind = card.dataset.kpi;
+      const titles = {
+        dirty: 'Dirty Price & Present Value Formulation',
+        clean: 'Clean Price & Accrued Decomposition',
+        accrued: 'Accrued Interest & Day-Count Basis',
+        dur: 'Modified Duration, DV01 & Taylor Sensitivity',
+        conv: 'Convexity & Second-Order Curvature',
+        z: 'Z-Spread Over Zero Curve',
+        clear: 'Market-Clearing Equilibrium (P*, y*)',
+        elast: 'Price Elasticity of Institutional Demand'
+      };
+      document.getElementById('modalTitle').textContent = titles[kind] || 'Metric Details';
+      let html = '';
+      if (kind === 'dirty' || kind === 'clean' || kind === 'accrued') {
+        html = `
+          <p><strong>Formula:</strong> <code>Dirty = Σ CF_i · (1 + y / f)^(-f · t_i)</code></p>
+          <p><strong>Identity:</strong> <code>Clean = Dirty − Accrued</code> → <code>${p.dirty_price.toFixed(6)} − ${p.accrued_interest.toFixed(6)} = ${p.clean_price.toFixed(6)}</code></p>
+          <p><strong>Active Cash Flows:</strong> ${p.cash_flows.length} periods • Basis: <code>${document.getElementById('dayCount').value}</code> • Calendar: <code>${document.getElementById('calendarId').value}</code></p>
+          ${p.option_adjusted_price !== null ? `<p><strong>Option-Adjusted Dirty Price (64-step Binomial):</strong> ${p.option_adjusted_price.toFixed(6)} (Option Value = ${p.option_value.toFixed(6)})</p>` : ''}
+        `;
+      } else if (kind === 'dur' || kind === 'conv') {
+        const s100 = latestData.shock_ladder.find(r => r.shock_bps === 100);
+        html = `
+          <p><strong>Macaulay Duration:</strong> ${p.macaulay_duration.toFixed(6)} yrs • <strong>Modified Duration:</strong> ${p.modified_duration.toFixed(6)}</p>
+          <p><strong>Convexity:</strong> ${p.convexity.toFixed(6)} • <strong>Central 1bp DV01:</strong> ${p.dv01.toFixed(6)}</p>
+          ${s100 ? `<p><strong>+100bps Validation:</strong> Exact Repricing = <code>${s100.actual_pnl_pct.toFixed(4)}%</code> vs. 2nd-Order Taylor = <code>${s100.taylor_2nd_pct.toFixed(4)}%</code></p>` : ''}
+        `;
+      } else if (kind === 'z') {
+        html = `
+          <p><strong>Solved Constant Z-Spread:</strong> <code>${p.z_spread_bps !== null ? p.z_spread_bps.toFixed(4) + ' bps' : 'N/A'}</code></p>
+          <p>Constant parallel spread over the benchmark continuous zero curve such that <code>Σ CF_i · exp(-(z(t_i) + Z) · t_i) = Dirty Price</code>.</p>
+        `;
+      } else {
+        html = `
+          <p><strong>Clearing Price P*:</strong> <code>${c.clearing_price.toFixed(4)}</code> • <strong>Clearing Yield y*:</strong> <code>${c.clearing_yield_pct.toFixed(4)}%</code></p>
+          <p><strong>Bid-to-Cover:</strong> <code>${c.bid_to_cover.toFixed(3)}x</code> • <strong>Point Elasticity ε_P:</strong> <code>${c.point_price_elasticity_at_clearing.toFixed(4)}</code></p>
+          <p><strong>Issuer Proceeds:</strong> <code>${c.issuer_proceeds.toLocaleString()}</code> across ${c.allocated_units.toLocaleString()} allocated units.</p>
+        `;
+      }
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('kpiModal').classList.add('open');
+    };
+  });
+  document.getElementById('closeModalBtn').onclick = () => document.getElementById('kpiModal').classList.remove('open');
+  document.getElementById('kpiModal').onclick = (e) => { if (e.target.id === 'kpiModal') e.target.classList.remove('open'); };
+
+  // ---------- 3D Interactive Surface ----------
   const cam = { yaw: -0.68, pitch: 0.48, zoom: 1.0, autoOrbit: true, dragging: false, lx: 0, ly: 0 };
   const surfaceCanvas = document.getElementById('surface3d');
-
   surfaceCanvas.addEventListener('mousedown', (e) => { cam.dragging = true; cam.lx = e.clientX; cam.ly = e.clientY; });
   window.addEventListener('mouseup', () => { cam.dragging = false; });
   window.addEventListener('mousemove', (e) => {
@@ -389,71 +723,60 @@
     cam.lx = e.clientX; cam.ly = e.clientY;
   });
   surfaceCanvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    cam.zoom = Math.max(0.65, Math.min(1.8, cam.zoom - e.deltaY * 0.001));
+    e.preventDefault(); cam.zoom = Math.max(0.65, Math.min(1.8, cam.zoom - e.deltaY * 0.001));
   }, { passive: false });
-
   document.getElementById('toggleOrbitBtn').onclick = (e) => {
-    cam.autoOrbit = !cam.autoOrbit;
-    e.target.textContent = `Auto-Orbit: ${cam.autoOrbit ? 'ON' : 'OFF'}`;
+    cam.autoOrbit = !cam.autoOrbit; e.target.textContent = `Auto-Orbit: ${cam.autoOrbit ? 'ON' : 'OFF'}`;
   };
-  document.getElementById('resetCamBtn').onclick = () => {
-    cam.yaw = -0.68; cam.pitch = 0.48; cam.zoom = 1.0;
-  };
+  document.getElementById('resetCamBtn').onclick = () => { cam.yaw = -0.68; cam.pitch = 0.48; cam.zoom = 1.0; };
 
   function project3D(x, y, z, w, h) {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    const x1 = x * cy - z * sy;
-    const z1 = x * sy + z * cy;
-    const y2 = y * cp - z1 * sp;
-    const z2 = y * sp + z1 * cp;
-    const dist = 4.2 / cam.zoom;
-    const scale = (Math.min(w, h) * 0.85) / (dist + z2);
-    return { sx: w * 0.5 + x1 * scale, sy: h * 0.54 - y2 * scale, depth: z2, scale };
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const scale = (Math.min(w, h) * 0.85) / ((4.2 / cam.zoom) + z2);
+    return { sx: w * 0.5 + x1 * scale, sy: h * 0.54 - y2 * scale, depth: z2 };
   }
 
   function surfaceHeight(yVal, durScale, coupon) {
-    const f = 2.0;
-    const t = Math.max(0.5, durScale);
+    const f = 2.0, t = Math.max(0.5, durScale);
     const df = Math.pow(Math.max(0.05, 1 + yVal / f), -f * t);
     const annuity = Math.abs(yVal) < 1e-4 ? t : (1 - df) / yVal;
-    const price = 100 * (coupon * annuity + df);
-    return (price - 100) / 55.0;
+    return (100 * (coupon * annuity + df) - 100) / 55.0;
   }
 
   function renderSurface3D(timeMs) {
     const rect = surfaceCanvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    if (surfaceCanvas.width !== Math.floor(rect.width * dpr) || surfaceCanvas.height !== Math.floor(rect.height * dpr)) {
+    if (rect.width > 0 && (surfaceCanvas.width !== Math.floor(rect.width * dpr) || surfaceCanvas.height !== Math.floor(rect.height * dpr))) {
       surfaceCanvas.width = Math.floor(rect.width * dpr);
       surfaceCanvas.height = Math.floor(rect.height * dpr);
     }
     const ctx = surfaceCanvas.getContext('2d');
     const W = surfaceCanvas.width, H = surfaceCanvas.height;
+    if (!W || !H) { requestAnimationFrame(renderSurface3D); return; }
     ctx.clearRect(0, 0, W, H);
+    if (cam.autoOrbit && !cam.dragging) cam.yaw += 0.003;
 
-    if (cam.autoOrbit && !cam.dragging) cam.yaw += 0.0032;
+    const r0 = Number(getCssVar('--surf-r0') || 155), g0 = Number(getCssVar('--surf-g0') || 62), b0 = Number(getCssVar('--surf-b0') || 28);
+    const r1 = Number(getCssVar('--surf-r1') || 245), g1 = Number(getCssVar('--surf-g1') || 185), b1 = Number(getCssVar('--surf-b1') || 56);
+    const wire = getCssVar('--wire-rgba') || '253, 224, 71';
 
     const nx = 18, nz = 14;
     const coupon = Number(document.getElementById('couponRate').value || 0.075);
-    const curYtm = latestPricing ? latestPricing.ytm_pct / 100 : 0.075;
-    const curDur = latestPricing ? Math.max(1.0, latestPricing.macaulay_duration) : 5.0;
+    const curYtm = latestData ? latestData.pricing.ytm_pct / 100 : 0.075;
+    const curDur = latestData ? Math.max(1.0, latestData.pricing.macaulay_duration) : 5.0;
 
     const pts = [];
     for (let ix = 0; ix <= nx; ix++) {
       pts[ix] = [];
-      const u = ix / nx;
-      const yGrid = -0.02 + u * 0.20;
-      const x = (u - 0.5) * 2.2;
+      const u = ix / nx, yGrid = -0.02 + u * 0.20, x = (u - 0.5) * 2.2;
       for (let iz = 0; iz <= nz; iz++) {
-        const v = iz / nz;
-        const tGrid = 1.0 + v * 14.0;
-        const z = (v - 0.5) * 2.0;
-        const wave = 0.015 * Math.sin(timeMs * 0.002 + ix * 0.4 + iz * 0.35);
+        const v = iz / nz, tGrid = 1.0 + v * 14.0, z = (v - 0.5) * 2.0;
+        const wave = 0.014 * Math.sin(timeMs * 0.002 + ix * 0.4 + iz * 0.35);
         const hVal = Math.max(-0.95, Math.min(1.15, surfaceHeight(yGrid, tGrid, coupon) + wave));
-        const p3 = project3D(x, hVal, z, W, H);
-        pts[ix][iz] = { ...p3, hVal, yGrid, tGrid };
+        pts[ix][iz] = { ...project3D(x, hVal, z, W, H), hVal };
       }
     }
 
@@ -463,9 +786,7 @@
         const a = pts[ix][iz], b = pts[ix + 1][iz], c = pts[ix + 1][iz + 1], d = pts[ix][iz + 1];
         const avgDepth = (a.depth + b.depth + c.depth + d.depth) * 0.25;
         const avgH = (a.hVal + b.hVal + c.hVal + d.hVal) * 0.25;
-        const slopeX = (b.hVal - a.hVal) * 3.0;
-        const slopeZ = (d.hVal - a.hVal) * 3.0;
-        const light = Math.max(0.28, Math.min(1.0, 0.68 - slopeX * 0.32 + slopeZ * 0.24));
+        const light = Math.max(0.32, Math.min(1.0, 0.7 - (b.hVal - a.hVal) * 0.9 + (d.hVal - a.hVal) * 0.7));
         quads.push({ a, b, c, d, avgDepth, avgH, light });
       }
     }
@@ -473,19 +794,15 @@
 
     for (const q of quads) {
       const t = Math.max(0, Math.min(1, (q.avgH + 0.7) / 1.6));
-      const r = Math.round((20 + (1 - t) * 105) * q.light);
-      const g = Math.round((85 + t * 145) * q.light);
-      const bCol = Math.round((190 + t * 65) * q.light);
-
+      const rr = Math.round((r0 + (r1 - r0) * t) * q.light);
+      const gg = Math.round((g0 + (g1 - g0) * t) * q.light);
+      const bb = Math.round((b0 + (b1 - b0) * t) * q.light);
       ctx.beginPath();
-      ctx.moveTo(q.a.sx, q.a.sy);
-      ctx.lineTo(q.b.sx, q.b.sy);
-      ctx.lineTo(q.c.sx, q.c.sy);
-      ctx.lineTo(q.d.sx, q.d.sy);
+      ctx.moveTo(q.a.sx, q.a.sy); ctx.lineTo(q.b.sx, q.b.sy); ctx.lineTo(q.c.sx, q.c.sy); ctx.lineTo(q.d.sx, q.d.sy);
       ctx.closePath();
-      ctx.fillStyle = `rgba(${r}, ${g}, ${bCol}, 0.84)`;
+      ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, 0.86)`;
       ctx.fill();
-      ctx.strokeStyle = `rgba(148, 226, 255, ${0.14 + t * 0.16})`;
+      ctx.strokeStyle = `rgba(${wire}, ${0.14 + t * 0.16})`;
       ctx.lineWidth = 0.8 * dpr;
       ctx.stroke();
     }
@@ -494,250 +811,210 @@
     const vLive = Math.max(0, Math.min(1, (curDur - 1.0) / 14.0));
     const hLive = Math.max(-0.95, Math.min(1.15, surfaceHeight(curYtm, curDur, coupon)));
     const xL = (uLive - 0.5) * 2.2, zL = (vLive - 0.5) * 2.0;
-    const topPt = project3D(xL, hLive + 0.04, zL, W, H);
-    const basePt = project3D(xL, -0.75, zL, W, H);
+    const topPt = project3D(xL, hLive + 0.04, zL, W, H), basePt = project3D(xL, -0.75, zL, W, H);
 
-    ctx.beginPath();
-    ctx.setLineDash([4 * dpr, 4 * dpr]);
-    ctx.moveTo(basePt.sx, basePt.sy);
-    ctx.lineTo(topPt.sx, topPt.sy);
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
-    ctx.lineWidth = 1.6 * dpr;
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.setLineDash([4 * dpr, 4 * dpr]);
+    ctx.moveTo(basePt.sx, basePt.sy); ctx.lineTo(topPt.sx, topPt.sy);
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.9)'; ctx.lineWidth = 1.6 * dpr; ctx.stroke(); ctx.setLineDash([]);
 
     const pulse = 5.5 + 3.5 * Math.sin(timeMs * 0.005);
-    const grad = ctx.createRadialGradient(topPt.sx, topPt.sy, 1, topPt.sx, topPt.sy, pulse * 2.6 * dpr);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.35, '#34d399');
-    grad.addColorStop(1, 'rgba(52, 211, 153, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(topPt.sx, topPt.sy, pulse * 2.6 * dpr, 0, Math.PI * 2);
-    ctx.fill();
+    const grad = ctx.createRadialGradient(topPt.sx, topPt.sy, 1, topPt.sx, topPt.sy, pulse * 2.5 * dpr);
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, '#10b981'); grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(topPt.sx, topPt.sy, pulse * 2.5 * dpr, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
-    ctx.font = `${11 * dpr}px sans-serif`;
-    const xLabel = project3D(1.18, -0.65, -1.0, W, H);
-    const zLabel = project3D(-1.1, -0.65, 1.12, W, H);
+    ctx.fillStyle = 'rgba(244, 244, 245, 0.86)'; ctx.font = `${10.5 * dpr}px sans-serif`;
+    const xLabel = project3D(1.18, -0.65, -1.0, W, H), zLabel = project3D(-1.1, -0.65, 1.12, W, H);
     ctx.fillText('Yield (-2% → 18%)', xLabel.sx - 45 * dpr, xLabel.sy);
     ctx.fillText('Duration (1Y → 15Y)', zLabel.sx - 25 * dpr, zLabel.sy);
-
     requestAnimationFrame(renderSurface3D);
   }
   requestAnimationFrame(renderSurface3D);
 
-  // ---------- Animated 3D Cash-Flow Pillars ----------
+  // ---------- 3D Cash-Flow Pillars (Clickable!) ----------
   const cfCanvas = document.getElementById('cf3d');
   const cfTooltip = document.getElementById('cfTooltip');
-  let cfBars = [];
-  let cfAnimProgress = 0;
-  let cfHoverIdx = -1;
+  let cfBars = [], cfAnim = 0, cfHoverIdx = -1;
 
-  function setCashFlowsFor3D(flows) {
-    cfBars = flows.slice(0, 32);
-    cfAnimProgress = 0;
+  function inspectCashFlow(idx) {
+    if (!latestData || !latestData.pricing.cash_flows[idx]) return;
+    selectedCfIdx = idx;
+    const cf = latestData.pricing.cash_flows[idx];
+    document.querySelectorAll('#cfBody tr').forEach((tr, rIdx) => tr.classList.toggle('selected', rIdx === idx));
+    document.getElementById('cfDrawerTitle').textContent = `Period #${cf.period} • Payment Date ${cf.payment_date} (${cf.status})`;
+    document.getElementById('cfDrawerBody').innerHTML = `
+      <div><span style="color:var(--muted)">Accrual Window</span><br/><strong>${cf.accrual_start} → ${cf.accrual_end}</strong></div>
+      <div><span style="color:var(--muted)">Day-Count Fraction</span><br/><strong>${cf.dcf.toFixed(6)}</strong> (${cf.is_stub ? 'Stub' : 'Regular'})</div>
+      <div><span style="color:var(--muted)">Coupon / Principal</span><br/><strong>${cf.coupon_amount.toFixed(4)} / ${cf.principal_amount.toFixed(2)}</strong></div>
+      <div><span style="color:var(--muted)">Discounted PV (Share)</span><br/><strong style="color:var(--green)">${cf.pv.toFixed(4)} (${cf.pv_share_pct.toFixed(2)}%)</strong></div>
+    `;
+    document.getElementById('cfDrawer').classList.add('open');
   }
 
   cfCanvas.addEventListener('mousemove', (e) => {
     const rect = cfCanvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    let found = -1;
-    for (let i = 0; i < cfBars.length; i++) {
-      const b = cfBars[i]._hit;
-      if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
-        found = i; break;
-      }
-    }
-    cfHoverIdx = found;
-    if (found >= 0) {
-      const cf = cfBars[found];
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    cfHoverIdx = cfBars.findIndex(cf => cf._hit && mx >= cf._hit.x && mx <= cf._hit.x + cf._hit.w && my >= cf._hit.y && my <= cf._hit.y + cf._hit.h);
+    if (cfHoverIdx >= 0) {
+      const cf = cfBars[cfHoverIdx];
       cfTooltip.style.display = 'block';
-      cfTooltip.style.left = Math.min(rect.width - 170, mx + 12) + 'px';
-      cfTooltip.style.top = Math.max(8, my - 56) + 'px';
-      cfTooltip.innerHTML = `<strong>P${cf.period}${cf.is_stub ? ' (Stub)' : ''}</strong> • ${cf.payment_date}<br/>Coupon: ${cf.coupon_amount.toFixed(4)}<br/>Principal: ${cf.principal_amount.toFixed(2)}<br/>DCF: ${cf.dcf.toFixed(4)}`;
-    } else {
-      cfTooltip.style.display = 'none';
-    }
+      cfTooltip.style.left = Math.min(rect.width - 175, mx + 12) + 'px';
+      cfTooltip.style.top = Math.max(8, my - 60) + 'px';
+      cfTooltip.innerHTML = `<strong>P${cf.period}${cf.is_stub ? ' (Stub)' : ''}</strong> • ${cf.payment_date}<br/>PV: ${cf.pv.toFixed(4)} (${cf.pv_share_pct.toFixed(1)}%)<br/>Coupon: ${cf.coupon_amount.toFixed(4)} | Prin: ${cf.principal_amount.toFixed(2)}`;
+    } else cfTooltip.style.display = 'none';
   });
+  cfCanvas.addEventListener('click', () => { if (cfHoverIdx >= 0) inspectCashFlow(cfHoverIdx); });
   cfCanvas.addEventListener('mouseleave', () => { cfHoverIdx = -1; cfTooltip.style.display = 'none'; });
 
   function renderCF3D() {
     const rect = cfCanvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    if (cfCanvas.width !== Math.floor(rect.width * dpr) || cfCanvas.height !== Math.floor(rect.height * dpr)) {
-      cfCanvas.width = Math.floor(rect.width * dpr);
-      cfCanvas.height = Math.floor(rect.height * dpr);
+    if (rect.width > 0 && (cfCanvas.width !== Math.floor(rect.width * dpr) || cfCanvas.height !== Math.floor(rect.height * dpr))) {
+      cfCanvas.width = Math.floor(rect.width * dpr); cfCanvas.height = Math.floor(rect.height * dpr);
     }
     const ctx = cfCanvas.getContext('2d');
     const W = cfCanvas.width, H = cfCanvas.height;
+    if (!W || !H) { requestAnimationFrame(renderCF3D); return; }
     ctx.clearRect(0, 0, W, H);
-
-    if (cfAnimProgress < 1) cfAnimProgress = Math.min(1, cfAnimProgress + 0.045);
-    const ease = 1 - Math.pow(1 - cfAnimProgress, 3);
-
+    if (cfAnim < 1) cfAnim = Math.min(1, cfAnim + 0.05);
+    const ease = 1 - Math.pow(1 - cfAnim, 3);
     if (!cfBars.length) { requestAnimationFrame(renderCF3D); return; }
 
     const maxTot = Math.max(...cfBars.map(c => c.total_amount), 1);
-    const padL = 34 * dpr, padR = 24 * dpr, baseY = H - 28 * dpr, maxH = H - 64 * dpr;
-    const availW = W - padL - padR;
-    const step = availW / cfBars.length;
+    const padL = 32 * dpr, padR = 24 * dpr, baseY = H - 30 * dpr, maxH = H - 68 * dpr;
+    const step = (W - padL - padR) / cfBars.length;
     const barW = Math.max(6 * dpr, Math.min(26 * dpr, step * 0.62));
     const dx = barW * 0.36, dy = barW * 0.24;
-
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(padL - 8 * dpr, baseY);
-    ctx.lineTo(W - padR + dx, baseY);
-    ctx.lineTo(W - padR + dx - 10 * dpr, baseY + 14 * dpr);
-    ctx.lineTo(padL - 18 * dpr, baseY + 14 * dpr);
-    ctx.closePath();
-    ctx.fill();
 
     cfBars.forEach((cf, idx) => {
       const x = padL + idx * step + (step - barW) * 0.5;
       const totH = (cf.total_amount / maxTot) * maxH * ease;
       const coupH = (cf.coupon_amount / maxTot) * maxH * ease;
-      const prinH = totH - coupH;
-      const yTop = baseY - totH;
-      const isHover = idx === cfHoverIdx;
-
+      const prinH = totH - coupH, yTop = baseY - totH;
+      const hi = idx === cfHoverIdx || idx === selectedCfIdx;
       cf._hit = { x: x / dpr, y: (yTop - dy) / dpr, w: (barW + dx) / dpr, h: (totH + dy + 8 * dpr) / dpr };
 
-      const draw3DBox = (bx, by, bw, bh, cFront, cSide, cTop) => {
+      const box = (bx, by, bw, bh, f, s, t) => {
         if (bh <= 0.5) return;
-        ctx.fillStyle = cFront;
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = cSide;
-        ctx.beginPath();
-        ctx.moveTo(bx + bw, by);
-        ctx.lineTo(bx + bw + dx, by - dy);
-        ctx.lineTo(bx + bw + dx, by + bh - dy);
-        ctx.lineTo(bx + bw, by + bh);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = cTop;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + dx, by - dy);
-        ctx.lineTo(bx + bw + dx, by - dy);
-        ctx.lineTo(bx + bw, by);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillStyle = f; ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = s; ctx.beginPath(); ctx.moveTo(bx + bw, by); ctx.lineTo(bx + bw + dx, by - dy); ctx.lineTo(bx + bw + dx, by + bh - dy); ctx.lineTo(bx + bw, by + bh); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = t; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dx, by - dy); ctx.lineTo(bx + bw + dx, by - dy); ctx.lineTo(bx + bw, by); ctx.closePath(); ctx.fill();
       };
-
-      const coupFront = cf.is_stub ? (isHover ? '#fcd34d' : '#f59e0b') : (isHover ? '#7dd3fc' : '#0284c7');
-      const coupSide = cf.is_stub ? '#b45309' : '#075985';
-      const coupTop = cf.is_stub ? '#fde68a' : '#38bdf8';
-      draw3DBox(x, baseY - coupH, barW, coupH, coupFront, coupSide, coupTop);
-
-      if (prinH > 0.5) {
-        draw3DBox(x, yTop, barW, prinH, isHover ? '#6ee7b7' : '#10b981', '#065f46', '#a7f3d0');
-      }
+      const fCol = cf.is_stub ? (hi ? '#fde68a' : '#f59e0b') : (hi ? '#fdba74' : '#ea580c');
+      const sCol = cf.is_stub ? '#b45309' : '#9a3412';
+      const tCol = cf.is_stub ? '#fef3c7' : '#fb923c';
+      box(x, baseY - coupH, barW, coupH, fCol, sCol, tCol);
+      if (prinH > 0.5) box(x, yTop, barW, prinH, hi ? '#6ee7b7' : '#10b981', '#065f46', '#a7f3d0');
     });
-
     requestAnimationFrame(renderCF3D);
   }
   requestAnimationFrame(renderCF3D);
 
-  // ---------- Animated Price Elasticity of Demand Curve ----------
+  // ---------- Yield Curve Chart ----------
+  function renderYieldCurveChart() {
+    const canvas = document.getElementById('curveCanvas');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (!rect.width) return;
+    canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!latestData || !latestData.yield_curve.length) return;
+
+    const pts = latestData.yield_curve;
+    const allRates = pts.flatMap(p => [p.zero_rate_pct, p.forward_1y_pct]);
+    const minR = Math.min(...allRates) - 0.25, maxR = Math.max(...allRates) + 0.25;
+    const padL = 46 * dpr, padR = 24 * dpr, padT = 24 * dpr, padB = 34 * dpr;
+    const mapX = t => padL + (t / 30.0) * (W - padL - padR);
+    const mapY = r => H - padB - ((r - minR) / Math.max(1e-4, maxR - minR)) * (H - padT - padB);
+
+    ctx.strokeStyle = 'rgba(161, 161, 170, 0.2)'; ctx.lineWidth = 1 * dpr;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (i / 4) * (H - padT - padB);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      const val = maxR - (i / 4) * (maxR - minR);
+      ctx.fillStyle = '#a1a1aa'; ctx.font = `${10 * dpr}px sans-serif`;
+      ctx.fillText(val.toFixed(2) + '%', 6 * dpr, y + 4 * dpr);
+    }
+
+    // Forward 1Y dashed
+    ctx.beginPath(); ctx.setLineDash([5 * dpr, 4 * dpr]);
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(mapX(p.tenor_years), mapY(p.forward_1y_pct)) : ctx.lineTo(mapX(p.tenor_years), mapY(p.forward_1y_pct)));
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2 * dpr; ctx.stroke(); ctx.setLineDash([]);
+
+    // Zero rate solid
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(mapX(p.tenor_years), mapY(p.zero_rate_pct)) : ctx.lineTo(mapX(p.tenor_years), mapY(p.zero_rate_pct)));
+    ctx.strokeStyle = getCssVar('--accent') || '#f59e0b'; ctx.lineWidth = 2.6 * dpr; ctx.stroke();
+
+    pts.forEach(p => {
+      ctx.fillStyle = '#fafafa';
+      ctx.beginPath(); ctx.arc(mapX(p.tenor_years), mapY(p.zero_rate_pct), 3.2 * dpr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#a1a1aa'; ctx.font = `${10 * dpr}px sans-serif`;
+    ctx.fillText('0.25Y', padL, H - 12 * dpr); ctx.fillText('15Y', mapX(15) - 10 * dpr, H - 12 * dpr); ctx.fillText('30Y', W - padR - 20 * dpr, H - 12 * dpr);
+  }
+
+  // ---------- Demand Elasticity Curve ----------
   const elCanvas = document.getElementById('elasticityCanvas');
   let elAnim = 0;
-
   function renderElasticity(timeMs) {
     const rect = elCanvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    if (elCanvas.width !== Math.floor(rect.width * dpr) || elCanvas.height !== Math.floor(rect.height * dpr)) {
-      elCanvas.width = Math.floor(rect.width * dpr);
-      elCanvas.height = Math.floor(rect.height * dpr);
+    if (rect.width > 0 && (elCanvas.width !== Math.floor(rect.width * dpr) || elCanvas.height !== Math.floor(rect.height * dpr))) {
+      elCanvas.width = Math.floor(rect.width * dpr); elCanvas.height = Math.floor(rect.height * dpr);
     }
     const ctx = elCanvas.getContext('2d');
     const W = elCanvas.width, H = elCanvas.height;
+    if (!W || !H || !latestData) { requestAnimationFrame(renderElasticity); return; }
     ctx.clearRect(0, 0, W, H);
-    if (!latestClearing) { requestAnimationFrame(renderElasticity); return; }
-
-    if (elAnim < 1) elAnim = Math.min(1, elAnim + 0.05);
+    if (elAnim < 1) elAnim = Math.min(1, elAnim + 0.055);
     const ease = 1 - Math.pow(1 - elAnim, 3);
 
-    const samples = latestClearing.curve_samples;
-    const issueSize = latestClearing.issue_size_units;
-    const pStar = latestClearing.clearing_price;
-    const minP = Math.min(...samples.map(s => s.price));
-    const maxP = Math.max(...samples.map(s => s.price));
+    const clr = latestData.market_clearing;
+    const samples = clr.curve_samples;
+    const issueSize = clr.issue_size_units;
+    const minP = Math.min(...samples.map(s => s.price)), maxP = Math.max(...samples.map(s => s.price));
     const maxQ = Math.max(issueSize * 1.2, ...samples.map(s => s.total_demand_units));
-
     const padL = 48 * dpr, padR = 24 * dpr, padT = 26 * dpr, padB = 34 * dpr;
     const mapX = p => padL + ((p - minP) / Math.max(1e-6, maxP - minP)) * (W - padL - padR);
     const mapY = q => H - padB - (q / Math.max(1e-6, maxQ)) * (H - padT - padB);
 
-    ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
-    ctx.lineWidth = 1 * dpr;
-    for (let g = 0; g <= 4; g++) {
-      const gy = padT + (g / 4) * (H - padT - padB);
-      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+    const supY = mapY(issueSize);
+    ctx.beginPath(); ctx.setLineDash([6 * dpr, 4 * dpr]); ctx.moveTo(padL, supY); ctx.lineTo(W - padR, supY);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6 * dpr; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24'; ctx.font = `${10 * dpr}px sans-serif`;
+    ctx.fillText(`Issue Cap: ${(issueSize / 1e6).toFixed(2)}M`, padL + 6 * dpr, supY - 6 * dpr);
+
+    const accent = getCssVar('--accent') || '#f59e0b';
+    const pts = samples.map(s => ({ x: mapX(s.price), y: mapY(s.total_demand_units * ease) }));
+    ctx.beginPath(); pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.strokeStyle = accent; ctx.lineWidth = 2.6 * dpr; ctx.stroke();
+
+    if (selectedCohort) {
+      const cObj = latestData.cohorts.find(c => c.name === selectedCohort);
+      if (cObj) {
+        const share = cObj.share_pct / 100.0;
+        ctx.beginPath();
+        samples.forEach((s, i) => {
+          const cx = mapX(s.price), cy = mapY(s.total_demand_units * share * ease);
+          i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+        });
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2 * dpr; ctx.stroke();
+      }
     }
 
-    const supY = mapY(issueSize);
-    ctx.beginPath();
-    ctx.setLineDash([6 * dpr, 4 * dpr]);
-    ctx.moveTo(padL, supY); ctx.lineTo(W - padR, supY);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 1.6 * dpr;
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = `${10 * dpr}px sans-serif`;
-    ctx.fillText(`Supply Cap: ${(issueSize / 1e6).toFixed(2)}M`, padL + 6 * dpr, supY - 6 * dpr);
-
-    const pts = samples.map(s => ({ x: mapX(s.price), y: mapY(s.total_demand_units * ease) }));
-    const areaGrad = ctx.createLinearGradient(0, padT, 0, H - padB);
-    areaGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
-    areaGrad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
-
-    ctx.beginPath();
-    pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-    ctx.lineTo(pts[pts.length - 1].x, H - padB);
-    ctx.lineTo(pts[0].x, H - padB);
-    ctx.closePath();
-    ctx.fillStyle = areaGrad;
-    ctx.fill();
-
-    ctx.beginPath();
-    pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2.6 * dpr;
-    ctx.stroke();
-
-    const cx = mapX(pStar);
-    const cy = supY;
-    ctx.beginPath();
-    ctx.setLineDash([3 * dpr, 3 * dpr]);
-    ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB);
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
-    ctx.lineWidth = 1.4 * dpr;
-    ctx.stroke();
-    ctx.setLineDash([]);
-
+    const cx = mapX(clr.clearing_price), cy = supY;
     const rPulse = 5 + 2.5 * Math.sin(timeMs * 0.006);
-    ctx.fillStyle = 'rgba(52, 211, 153, 0.25)';
-    ctx.beginPath(); ctx.arc(cx, cy, rPulse * 2.1 * dpr, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#34d399';
-    ctx.beginPath(); ctx.arc(cx, cy, 4.5 * dpr, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = `${10.5 * dpr}px sans-serif`;
-    ctx.fillText(`P*=${pStar.toFixed(2)}`, Math.min(W - padR - 60 * dpr, cx + 8 * dpr), Math.max(padT + 14 * dpr, cy - 10 * dpr));
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText(`${minP.toFixed(1)}`, padL, H - 12 * dpr);
-    ctx.fillText(`${maxP.toFixed(1)}`, W - padR - 28 * dpr, H - 12 * dpr);
-
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.25)'; ctx.beginPath(); ctx.arc(cx, cy, rPulse * 2.1 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy, 4.5 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fafafa'; ctx.font = `${10.5 * dpr}px sans-serif`;
+    ctx.fillText(`P*=${clr.clearing_price.toFixed(2)}`, Math.min(W - padR - 64 * dpr, cx + 8 * dpr), Math.max(padT + 14 * dpr, cy - 10 * dpr));
     requestAnimationFrame(renderElasticity);
   }
   requestAnimationFrame(renderElasticity);
 
-  // ---------- Preset & API Integration ----------
+  // ---------- Loaders & API Calls ----------
   async function loadSamples() {
     const res = await fetch('/api/sample');
     samplePayload = await res.json();
@@ -745,9 +1022,7 @@
     sel.innerHTML = '';
     samplePayload.bonds.forEach((b, idx) => {
       const opt = document.createElement('option');
-      opt.value = idx;
-      opt.textContent = `${b.isin} — ${b.name}`;
-      sel.appendChild(opt);
+      opt.value = idx; opt.textContent = `${b.isin} — ${b.name}`; sel.appendChild(opt);
     });
     sel.onchange = () => applyPreset(Number(sel.value));
     applyPreset(0);
@@ -765,16 +1040,25 @@
     document.getElementById('dayCount').value = b.day_count;
     document.getElementById('bdc').value = b.bdc;
     document.getElementById('calendarId').value = b.calendar_id;
+    document.getElementById('stubType').value = b.stub_type || 'SHORT_FRONT';
+    document.getElementById('exDivDays').value = String(b.ex_dividend_days || 0);
+    document.getElementById('spreadBps').value = String(b.spread_bps || 0);
+    document.getElementById('issueSizeUnits').value = String(b.issue_size_units || 1000000);
     document.getElementById('curveShift').value = '0';
     document.getElementById('demandMult').value = '1.00';
+
+    const opts = b.embedded_options || [];
+    if (opts.length) {
+      document.getElementById('optType').value = opts[0].option_type;
+      document.getElementById('optStrike').value = opts[0].strike_price;
+    } else {
+      document.getElementById('optType').value = 'NONE';
+    }
+
     activeExtra = {
       coupon_type: b.coupon_type || 'FIXED',
-      stub_type: b.stub_type || 'SHORT_FRONT',
-      spread_bps: b.spread_bps || '0',
       step_schedule: b.step_schedule || [],
-      amortization_schedule: b.amortization_schedule || [],
-      embedded_options: b.embedded_options || [],
-      issue_size_units: b.issue_size_units || 1000000
+      amortization_schedule: b.amortization_schedule || []
     };
     runPricing();
   }
@@ -782,9 +1066,18 @@
   async function runPricing() {
     const status = document.getElementById('statusMsg');
     status.className = 'status';
-    status.textContent = 'Computing Decimal(28) valuation & equilibrium clearing...';
+    status.textContent = 'Running Decimal(28) valuation, shock ladder & clearing equilibrium...';
+
     const freq = Number(document.getElementById('frequency').value);
     const couponType = freq === 0 ? 'ZERO_COUPON' : (activeExtra.coupon_type === 'ZERO_COUPON' ? 'FIXED' : (activeExtra.coupon_type || 'FIXED'));
+    const optType = document.getElementById('optType').value;
+    const embeddedOpts = optType === 'NONE' ? [] : [{
+      option_type: optType,
+      exercise_date: document.getElementById('maturityDate').value.slice(0, 4) > document.getElementById('settlementDate').value.slice(0, 4)
+        ? `${Math.floor((Number(document.getElementById('settlementDate').value.slice(0, 4)) + Number(document.getElementById('maturityDate').value.slice(0, 4))) / 2)}-06-15`
+        : document.getElementById('maturityDate').value,
+      strike_price: document.getElementById('optStrike').value || '100.00'
+    }];
 
     const body = {
       settlement_date: document.getElementById('settlementDate').value,
@@ -801,22 +1094,23 @@
         day_count: document.getElementById('dayCount').value,
         bdc: document.getElementById('bdc').value,
         calendar_id: document.getElementById('calendarId').value,
-        coupon_type: couponType
+        coupon_type: couponType,
+        stub_type: document.getElementById('stubType').value,
+        ex_dividend_days: Number(document.getElementById('exDivDays').value || 0),
+        spread_bps: document.getElementById('spreadBps').value || '0',
+        issue_size_units: Number(document.getElementById('issueSizeUnits').value || 1000000),
+        embedded_options: embeddedOpts
       }
     };
 
     try {
-      const res = await fetch('/api/price', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-      });
+      const res = await fetch('/api/price', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Pricing failed');
 
-      const p = data.pricing;
-      const c = data.market_clearing;
-      latestPricing = p;
-      latestClearing = c;
-      elAnim = 0;
+      latestData = data;
+      const p = data.pricing, c = data.market_clearing;
+      elAnim = 0; cfAnim = 0; cfBars = p.cash_flows.slice(0, 32); selectedCfIdx = -1;
 
       animateKpi('kpiDirty', p.dirty_price.toFixed(4), p.dirty_price, v => v.toFixed(4));
       animateKpi('kpiClean', p.clean_price.toFixed(4), p.clean_price, v => v.toFixed(4));
@@ -827,31 +1121,86 @@
       animateKpi('kpiClear', `${c.clearing_price.toFixed(3)} (${c.clearing_yield_pct.toFixed(3)}%)`, c.clearing_price, v => `${v.toFixed(3)} (${c.clearing_yield_pct.toFixed(3)}%)`);
       animateKpi('kpiElast', c.point_price_elasticity_at_clearing.toFixed(3), c.point_price_elasticity_at_clearing, v => v.toFixed(3));
 
+      document.getElementById('kpiDirtySub').textContent = p.option_adjusted_price !== null ? `OAS Dirty: ${p.option_adjusted_price.toFixed(4)}` : 'Click for formula breakdown';
       document.getElementById('btcTag').textContent = `Bid/Cover: ${c.bid_to_cover.toFixed(2)}x`;
-      document.getElementById('cfCountTag').textContent = `${p.cash_flows.length} cash flows`;
-      if (p.option_adjusted_price !== null) {
-        document.getElementById('kpiDirtySub').textContent = `OAS Dirty: ${p.option_adjusted_price.toFixed(4)}`;
-      } else {
-        document.getElementById('kpiDirtySub').textContent = 'PV at Settlement';
-      }
+      document.getElementById('cfCountTag').textContent = `${p.cash_flows.length} periods`;
 
-      document.getElementById('cfBody').innerHTML = p.cash_flows.map(cf => `
-        <tr>
+      document.getElementById('cfBody').innerHTML = p.cash_flows.map((cf, i) => `
+        <tr onclick="inspectCashFlow(${i})">
           <td>${cf.period}${cf.is_stub ? '*' : ''}</td>
           <td>${cf.payment_date}</td>
           <td>${cf.dcf.toFixed(4)}</td>
           <td>${cf.coupon_amount.toFixed(4)}</td>
           <td>${cf.principal_amount.toFixed(2)}</td>
           <td>${cf.total_amount.toFixed(4)}</td>
+          <td>${cf.pv.toFixed(4)}</td>
+          <td>${cf.pv_share_pct.toFixed(2)}%</td>
+          <td style="color:${cf.status === 'ACTIVE' ? 'var(--green)' : 'var(--amber)'}">${cf.status}</td>
         </tr>
       `).join('');
 
-      setCashFlowsFor3D(p.cash_flows);
+      document.getElementById('shockBody').innerHTML = data.shock_ladder.map(row => `
+        <tr onclick="document.getElementById('marketYtm').value='${(row.ytm_pct / 100).toFixed(5)}'; runPricing();">
+          <td>${row.shock_bps >= 0 ? '+' : ''}${row.shock_bps} bps</td>
+          <td>${row.ytm_pct.toFixed(3)}%</td>
+          <td>${row.dirty_price.toFixed(4)}</td>
+          <td style="color:${row.actual_pnl_pct >= 0 ? 'var(--green)' : 'var(--red)'}">${row.actual_pnl_pct.toFixed(3)}%</td>
+          <td>${row.taylor_2nd_pct.toFixed(3)}%</td>
+          <td>${row.mod_duration.toFixed(3)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('cohortCards').innerHTML = data.cohorts.map(ch => `
+        <div class="cohort-card ${selectedCohort === ch.name ? 'selected' : ''}" onclick="selectedCohort = (selectedCohort === '${ch.name}' ? null : '${ch.name}'); runPricing();">
+          <div style="font-size:0.75rem; color:var(--accent); font-weight:700;">${ch.name.replace('_', ' ')}</div>
+          <div style="font-size:1.1rem; font-weight:700; margin:4px 0;">${ch.share_pct.toFixed(1)}% Share</div>
+          <div style="font-size:0.72rem; color:var(--muted);">ε=${ch.elasticity} • Demand=${ch.demand_at_clearing.toLocaleString()}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('elastBody').innerHTML = c.curve_samples.map(s => `
+        <tr>
+          <td>${s.price.toFixed(2)}</td>
+          <td>${s.yield_pct.toFixed(3)}%</td>
+          <td>${Math.round(s.total_demand_units).toLocaleString()}</td>
+          <td>${s.bid_to_cover.toFixed(2)}x</td>
+          <td>${s.point_price_elasticity.toFixed(2)}</td>
+          <td>${s.yield_elasticity.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('invariantCards').innerHTML = data.invariants.map(inv => `
+        <div class="inv-card ${inv.passed ? '' : 'fail'}">
+          <div style="font-weight:700; color:${inv.passed ? 'var(--green)' : 'var(--red)'};">${inv.passed ? 'PASS' : 'FAIL'} • ${inv.name}</div>
+          <div style="color:var(--muted); margin-top:4px;">${inv.value}</div>
+        </div>
+      `).join('');
+
+      renderYieldCurveChart();
       status.textContent = `Valued ${p.isin} • YTM=${p.ytm_pct.toFixed(3)}% • Proceeds=${c.issuer_proceeds.toLocaleString()}`;
     } catch (err) {
       status.className = 'status err';
       status.textContent = err.message;
     }
+  }
+
+  async function loadPortfolioMatrix() {
+    const res = await fetch('/api/portfolio');
+    const data = await res.json();
+    document.getElementById('portfolioBody').innerHTML = data.portfolio.map(r => `
+      <tr onclick="document.getElementById('presetSelect').value='${r.preset_index}'; applyPreset(${r.preset_index}); document.querySelector('[data-tab=tab-3d]').click();">
+        <td style="color:var(--accent); font-weight:600;">${r.isin}</td>
+        <td style="text-align:left;">${r.name}</td>
+        <td>${r.coupon_type}</td>
+        <td>${r.day_count}</td>
+        <td>${r.dirty_price.toFixed(4)}</td>
+        <td>${r.ytm_pct.toFixed(3)}%</td>
+        <td>${r.mod_duration.toFixed(3)}</td>
+        <td>${r.z_spread_bps !== null ? r.z_spread_bps.toFixed(1) + 'bps' : '—'}</td>
+        <td>${r.clearing_price.toFixed(3)}</td>
+        <td>${r.elasticity.toFixed(2)}</td>
+      </tr>
+    `).join('');
   }
 
   async function runBench() {
@@ -870,22 +1219,14 @@
     `;
   }
 
-  document.getElementById('btnNegYield').onclick = () => {
-    document.getElementById('marketYtm').value = '-0.0150';
-    runPricing();
-  };
-  document.getElementById('btnDemandShock').onclick = () => {
-    document.getElementById('demandMult').value = '0.70';
-    runPricing();
-  };
-  document.getElementById('btnRateShock').onclick = () => {
-    document.getElementById('curveShift').value = '200';
-    document.getElementById('marketYtm').value = '';
-    runPricing();
-  };
-
+  document.getElementById('btnNegYield').onclick = () => { document.getElementById('marketYtm').value = '-0.0150'; runPricing(); };
+  document.getElementById('btnDemandShock').onclick = () => { document.getElementById('demandMult').value = '0.70'; runPricing(); };
+  document.getElementById('btnRateShock').onclick = () => { document.getElementById('curveShift').value = '200'; document.getElementById('marketYtm').value = ''; runPricing(); };
+  document.getElementById('resetPresetBtn').onclick = () => applyPreset(Number(document.getElementById('presetSelect').value || 0));
+  document.getElementById('refreshPortfolioBtn').onclick = loadPortfolioMatrix;
   document.getElementById('priceBtn').onclick = runPricing;
   document.getElementById('benchBtn').onclick = runBench;
+
   loadSamples();
 </script>
 </body>
