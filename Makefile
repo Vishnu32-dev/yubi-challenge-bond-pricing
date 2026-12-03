@@ -1,6 +1,9 @@
-.PHONY: run test bench serve docker-build docker-run
+.PHONY: install run test bench serve docker-build docker-run
 
 PYTHON ?= python
+
+install:
+	$(PYTHON) -m pip install --no-cache-dir -r requirements.txt
 
 run:
 	$(PYTHON) -m src.cli run

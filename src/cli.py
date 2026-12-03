@@ -117,30 +117,37 @@ def cmd_run(args: argparse.Namespace) -> int:
     sample_results = []
     for raw_bond in payload["bonds"]:
         spec = bond_spec_from_dict(raw_bond)
-        mkt_ytm = Decimal(str(raw_bond["market_ytm"])) if "market_ytm" in raw_bond else None
-        res = price_bond_full(spec, settlement, ytm=mkt_ytm, curve=curve)
+        mkt_ytm = Decimal(str(raw_bond["market_ytm"])) if raw_bond.get("market_ytm") not in (None, "") else None
+        mkt_price = (
+            Decimal(str(raw_bond["market_dirty_price"]))
+            if raw_bond.get("market_dirty_price") not in (None, "")
+            else None
+        )
+        res = price_bond_full(spec, settlement, ytm=mkt_ytm, curve=curve, market_dirty_price=mkt_price)
         res_dict = pricing_result_to_dict(res)
         res_dict["name"] = raw_bond.get("name", spec.isin)
 
-        # Price Elasticity of Demand analysis per instrument
+        # Price Elasticity of Demand analysis per active instrument
         sched = res.cash_flows
+        ref_p = max(1.0, float(res.dirty_price))
         elasticity_model = DemandElasticityModel.default_indian_institutional(
-            reference_price=float(res.dirty_price),
+            reference_price=ref_p,
             issue_size_units=spec.issue_size_units,
         )
         clearing = elasticity_model.analyze_market_clearing(
             issue_size_units=spec.issue_size_units,
             price_to_yield_fn=lambda p, b=spec, s=sched: solve_ytm_exact(b, settlement, Decimal(f"{p:.8f}"), schedule=s),
-            reference_price=float(res.dirty_price),
+            reference_price=ref_p,
         )
         res_dict["market_clearing"] = clearing_report_to_dict(clearing)
         sample_results.append(res_dict)
 
+        z_str = f"{res_dict['z_spread_bps']:6.1f}bps" if res_dict["z_spread_bps"] is not None else "    N/A  "
         print(
             f"[{spec.isin}] {res_dict['name'][:34]:34s} | "
             f"Dirty={res_dict['dirty_price']:8.4f} | Clean={res_dict['clean_price']:8.4f} | "
             f"YTM={res_dict['ytm_pct']:6.3f}% | ModDur={res_dict['modified_duration']:5.2f} | "
-            f"Z={res_dict['z_spread_bps']:6.1f}bps | ClearP={clearing.clearing_price:7.3f} "
+            f"Z={z_str} | ClearP={clearing.clearing_price:7.3f} "
             f"(eps={clearing.point_price_elasticity_at_clearing:+.2f})"
         )
 
