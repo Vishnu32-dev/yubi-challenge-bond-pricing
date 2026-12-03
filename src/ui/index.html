@@ -845,7 +845,7 @@
       <div><span style="color:var(--muted)">Accrual Window</span><br/><strong>${cf.accrual_start} → ${cf.accrual_end}</strong></div>
       <div><span style="color:var(--muted)">Day-Count Fraction</span><br/><strong>${cf.dcf.toFixed(6)}</strong> (${cf.is_stub ? 'Stub' : 'Regular'})</div>
       <div><span style="color:var(--muted)">Coupon / Principal</span><br/><strong>${cf.coupon_amount.toFixed(4)} / ${cf.principal_amount.toFixed(2)}</strong></div>
-      <div><span style="color:var(--muted)">Discounted PV (Share)</span><br/><strong style="color:var(--green)">${cf.pv.toFixed(4)} (${cf.pv_share_pct.toFixed(2)}%)</strong></div>
+      <div><span style="color:var(--muted)">Discounted PV (Share)</span><br/><strong style="color:var(--green)">${Number(cf.pv ?? 0).toFixed(4)} (${Number(cf.pv_share_pct ?? 0).toFixed(2)}%)</strong></div>
     `;
     document.getElementById('cfDrawer').classList.add('open');
   }
@@ -859,7 +859,7 @@
       cfTooltip.style.display = 'block';
       cfTooltip.style.left = Math.min(rect.width - 175, mx + 12) + 'px';
       cfTooltip.style.top = Math.max(8, my - 60) + 'px';
-      cfTooltip.innerHTML = `<strong>P${cf.period}${cf.is_stub ? ' (Stub)' : ''}</strong> • ${cf.payment_date}<br/>PV: ${cf.pv.toFixed(4)} (${cf.pv_share_pct.toFixed(1)}%)<br/>Coupon: ${cf.coupon_amount.toFixed(4)} | Prin: ${cf.principal_amount.toFixed(2)}`;
+      cfTooltip.innerHTML = `<strong>P${cf.period}${cf.is_stub ? ' (Stub)' : ''}</strong> • ${cf.payment_date}<br/>PV: ${Number(cf.pv ?? 0).toFixed(4)} (${Number(cf.pv_share_pct ?? 0).toFixed(1)}%)<br/>Coupon: ${Number(cf.coupon_amount ?? 0).toFixed(4)} | Prin: ${Number(cf.principal_amount ?? 0).toFixed(2)}`;
     } else cfTooltip.style.display = 'none';
   });
   cfCanvas.addEventListener('click', () => { if (cfHoverIdx >= 0) inspectCashFlow(cfHoverIdx); });
@@ -919,7 +919,7 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
-    if (!latestData || !latestData.yield_curve.length) return;
+    if (!latestData || !latestData.yield_curve || !latestData.yield_curve.length) return;
 
     const pts = latestData.yield_curve;
     const allRates = pts.flatMap(p => [p.zero_rate_pct, p.forward_1y_pct]);
@@ -1129,17 +1129,17 @@
         <tr onclick="inspectCashFlow(${i})">
           <td>${cf.period}${cf.is_stub ? '*' : ''}</td>
           <td>${cf.payment_date}</td>
-          <td>${cf.dcf.toFixed(4)}</td>
-          <td>${cf.coupon_amount.toFixed(4)}</td>
-          <td>${cf.principal_amount.toFixed(2)}</td>
-          <td>${cf.total_amount.toFixed(4)}</td>
-          <td>${cf.pv.toFixed(4)}</td>
-          <td>${cf.pv_share_pct.toFixed(2)}%</td>
-          <td style="color:${cf.status === 'ACTIVE' ? 'var(--green)' : 'var(--amber)'}">${cf.status}</td>
+          <td>${Number(cf.dcf ?? 0).toFixed(4)}</td>
+          <td>${Number(cf.coupon_amount ?? 0).toFixed(4)}</td>
+          <td>${Number(cf.principal_amount ?? 0).toFixed(2)}</td>
+          <td>${Number(cf.total_amount ?? 0).toFixed(4)}</td>
+          <td>${Number(cf.pv ?? 0).toFixed(4)}</td>
+          <td>${Number(cf.pv_share_pct ?? 0).toFixed(2)}%</td>
+          <td style="color:${(cf.status || 'ACTIVE') === 'ACTIVE' ? 'var(--green)' : 'var(--amber)'}">${cf.status || 'ACTIVE'}</td>
         </tr>
       `).join('');
 
-      document.getElementById('shockBody').innerHTML = data.shock_ladder.map(row => `
+      document.getElementById('shockBody').innerHTML = (data.shock_ladder || []).map(row => `
         <tr onclick="document.getElementById('marketYtm').value='${(row.ytm_pct / 100).toFixed(5)}'; runPricing();">
           <td>${row.shock_bps >= 0 ? '+' : ''}${row.shock_bps} bps</td>
           <td>${row.ytm_pct.toFixed(3)}%</td>
@@ -1150,7 +1150,7 @@
         </tr>
       `).join('');
 
-      document.getElementById('cohortCards').innerHTML = data.cohorts.map(ch => `
+      document.getElementById('cohortCards').innerHTML = (data.cohorts || []).map(ch => `
         <div class="cohort-card ${selectedCohort === ch.name ? 'selected' : ''}" onclick="selectedCohort = (selectedCohort === '${ch.name}' ? null : '${ch.name}'); runPricing();">
           <div style="font-size:0.75rem; color:var(--accent); font-weight:700;">${ch.name.replace('_', ' ')}</div>
           <div style="font-size:1.1rem; font-weight:700; margin:4px 0;">${ch.share_pct.toFixed(1)}% Share</div>
@@ -1158,7 +1158,7 @@
         </div>
       `).join('');
 
-      document.getElementById('elastBody').innerHTML = c.curve_samples.map(s => `
+      document.getElementById('elastBody').innerHTML = (c.curve_samples || []).map(s => `
         <tr>
           <td>${s.price.toFixed(2)}</td>
           <td>${s.yield_pct.toFixed(3)}%</td>
@@ -1169,7 +1169,7 @@
         </tr>
       `).join('');
 
-      document.getElementById('invariantCards').innerHTML = data.invariants.map(inv => `
+      document.getElementById('invariantCards').innerHTML = (data.invariants || []).map(inv => `
         <div class="inv-card ${inv.passed ? '' : 'fail'}">
           <div style="font-weight:700; color:${inv.passed ? 'var(--green)' : 'var(--red)'};">${inv.passed ? 'PASS' : 'FAIL'} • ${inv.name}</div>
           <div style="color:var(--muted); margin-top:4px;">${inv.value}</div>
@@ -1177,7 +1177,12 @@
       `).join('');
 
       renderYieldCurveChart();
-      status.textContent = `Valued ${p.isin} • YTM=${p.ytm_pct.toFixed(3)}% • Proceeds=${c.issuer_proceeds.toLocaleString()}`;
+      if (!data.shock_ladder) {
+        status.className = 'status err';
+        status.textContent = 'Stale server process detected — press Ctrl+C in terminal and restart `python -m src.cli serve` to load full analytics.';
+      } else {
+        status.textContent = `Valued ${p.isin} • YTM=${p.ytm_pct.toFixed(3)}% • Proceeds=${c.issuer_proceeds.toLocaleString()}`;
+      }
     } catch (err) {
       status.className = 'status err';
       status.textContent = err.message;
