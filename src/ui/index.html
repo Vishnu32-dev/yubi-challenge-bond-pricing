@@ -473,12 +473,15 @@
           <div class="card">
             <div class="card-header">
               <h2>3D Cash-Flow &amp; PV Waterfall</h2>
-              <span style="font-size:0.71rem; color:var(--muted);">Click any 3D pillar or row to inspect</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="secondary mini" id="cfScaleBtn">Scale: Balanced (√)</button>
+                <span style="font-size:0.71rem; color:var(--muted);">Click pillar to inspect</span>
+              </div>
             </div>
             <div class="canvas-box">
               <canvas id="cf3d"></canvas>
               <div id="cfTooltip" class="tooltip"></div>
-              <div class="canvas-hint">Gold/Amber: Stub • Copper/Cyan: Coupon • Emerald: Principal</div>
+              <div class="canvas-hint">Amber: Stub • Copper: Coupon • Emerald: Principal • Dashed Line: Discounted PV</div>
             </div>
           </div>
         </div>
@@ -833,7 +836,12 @@
   // ---------- 3D Cash-Flow Pillars (Clickable!) ----------
   const cfCanvas = document.getElementById('cf3d');
   const cfTooltip = document.getElementById('cfTooltip');
-  let cfBars = [], cfAnim = 0, cfHoverIdx = -1;
+  let cfBars = [], cfAnim = 0, cfHoverIdx = -1, cfBalancedScale = true;
+  document.getElementById('cfScaleBtn').onclick = (e) => {
+    cfBalancedScale = !cfBalancedScale;
+    cfAnim = 0.25;
+    e.target.textContent = cfBalancedScale ? 'Scale: Balanced (√)' : 'Scale: Linear';
+  };
 
   function inspectCashFlow(idx) {
     if (!latestData || !latestData.pricing.cash_flows[idx]) return;
@@ -880,18 +888,41 @@
     if (!cfBars.length) { requestAnimationFrame(renderCF3D); return; }
 
     const maxTot = Math.max(...cfBars.map(c => c.total_amount), 1);
-    const padL = 32 * dpr, padR = 24 * dpr, baseY = H - 30 * dpr, maxH = H - 68 * dpr;
+    const padL = 36 * dpr, padR = 24 * dpr, baseY = H - 36 * dpr, maxH = H - 72 * dpr;
     const step = (W - padL - padR) / cfBars.length;
-    const barW = Math.max(6 * dpr, Math.min(26 * dpr, step * 0.62));
+    const barW = Math.max(7 * dpr, Math.min(28 * dpr, step * 0.62));
     const dx = barW * 0.36, dy = barW * 0.24;
+    const scaleH = (val) => {
+      const ratio = Math.max(0, val) / maxTot;
+      return (cfBalancedScale ? Math.sqrt(ratio) : ratio) * maxH * ease;
+    };
 
+    // Horizontal subtle depth grid & 3D floor stage
+    ctx.strokeStyle = 'rgba(161, 161, 170, 0.14)';
+    ctx.lineWidth = 1 * dpr;
+    for (let g = 1; g <= 4; g++) {
+      const gy = baseY - (g / 4) * maxH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR + dx, gy); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.06)';
+    ctx.beginPath();
+    ctx.moveTo(padL - 6 * dpr, baseY);
+    ctx.lineTo(W - padR + dx, baseY);
+    ctx.lineTo(W - padR + dx - 10 * dpr, baseY + 12 * dpr);
+    ctx.lineTo(padL - 16 * dpr, baseY + 12 * dpr);
+    ctx.closePath();
+    ctx.fill();
+
+    const pvPoints = [];
     cfBars.forEach((cf, idx) => {
       const x = padL + idx * step + (step - barW) * 0.5;
-      const totH = (cf.total_amount / maxTot) * maxH * ease;
-      const coupH = (cf.coupon_amount / maxTot) * maxH * ease;
-      const prinH = totH - coupH, yTop = baseY - totH;
+      const totH = scaleH(cf.total_amount);
+      const coupH = scaleH(cf.coupon_amount);
+      const prinH = Math.max(0, totH - coupH);
+      const yTop = baseY - totH;
       const hi = idx === cfHoverIdx || idx === selectedCfIdx;
-      cf._hit = { x: x / dpr, y: (yTop - dy) / dpr, w: (barW + dx) / dpr, h: (totH + dy + 8 * dpr) / dpr };
+      cf._hit = { x: x / dpr, y: (yTop - dy) / dpr, w: (barW + dx) / dpr, h: (totH + dy + 10 * dpr) / dpr };
+      pvPoints.push({ x: x + barW * 0.5, y: baseY - scaleH(Number(cf.pv ?? 0)) });
 
       const box = (bx, by, bw, bh, f, s, t) => {
         if (bh <= 0.5) return;
@@ -904,7 +935,29 @@
       const tCol = cf.is_stub ? '#fef3c7' : '#fb923c';
       box(x, baseY - coupH, barW, coupH, fCol, sCol, tCol);
       if (prinH > 0.5) box(x, yTop, barW, prinH, hi ? '#6ee7b7' : '#10b981', '#065f46', '#a7f3d0');
+
+      if (idx === 0 || idx === cfBars.length - 1 || (cfBars.length <= 16 && idx % 2 === 0) || idx % 5 === 0) {
+        ctx.fillStyle = 'rgba(161, 161, 170, 0.8)';
+        ctx.font = `${9 * dpr}px sans-serif`;
+        ctx.fillText(`P${cf.period}`, x, baseY + 11 * dpr);
+      }
+      if (hi) {
+        ctx.fillStyle = '#fafafa';
+        ctx.font = `bold ${9.5 * dpr}px sans-serif`;
+        ctx.fillText(`${cf.total_amount.toFixed(1)}`, x - 2 * dpr, yTop - dy - 6 * dpr);
+      }
     });
+
+    // Discounted PV overlay ribbon
+    if (pvPoints.length > 1) {
+      ctx.beginPath();
+      ctx.setLineDash([4 * dpr, 3 * dpr]);
+      pvPoints.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.strokeStyle = 'rgba(250, 250, 250, 0.78)';
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     requestAnimationFrame(renderCF3D);
   }
   requestAnimationFrame(renderCF3D);
