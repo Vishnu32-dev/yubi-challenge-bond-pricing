@@ -1,8 +1,8 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine  
 **Candidate Name:** Vishnu Prakash Singh  
-**Institution & Roll Identifier:** [College Name | Roll Number]  
+**Institution & Roll Identifier:** VIT Chennai | 23BAI1358  
 **GitHub Repository Link:** [Public GitHub Repo URL]  
-**Target Commit Hash:** [Exact 7-to-40 character SHA]  
+**Target Commit Hash:** 6c3fdc4c31f0b6903e34a2fbcfe90bd7a2d5ccc3 (code freeze base; verify `git rev-parse HEAD` at submission)  
 
 ## 1. Problem Definition
 Institutional fixed-income platforms require deterministic pricing across heterogeneous term sheets without floating-point rounding drift or latency bottlenecks. Beyond standard clean/dirty pricing, production desks must handle day-count fractions (`ACT/360`, `ACT/365F`, `ACT/ACT_ISDA`, `ACT/ACT_ICMA`, `30/360_US`, `30E/360`), stub periods, business-day holidays, amortization, step-up/floating coupons, embedded call/put options, and primary-market price elasticity of demand.
