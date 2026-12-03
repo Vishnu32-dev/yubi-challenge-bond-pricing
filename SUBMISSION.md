@@ -1,7 +1,7 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine  
 **Candidate Name:** Vishnu Prakash Singh  
 **Institution & Roll Identifier:** VIT Chennai | 23BAI1358  
-**GitHub Repository Link:** [Public GitHub Repo URL]  
+**GitHub Repository Link:** https://github.com/Vishnu32-dev/yubi-challenge-bond-pricing  
 **Target Commit Hash:** 6c3fdc4c31f0b6903e34a2fbcfe90bd7a2d5ccc3 (code freeze base; verify `git rev-parse HEAD` at submission)  
 
 ## 1. Problem Definition
