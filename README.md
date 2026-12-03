@@ -47,7 +47,7 @@ yubi-challenge-bond-pricing/
 ```bash
 docker build -t yubi-bond-engine . && docker run --rm yubi-bond-engine
 ```
-Completes end-to-end sample valuation, all 16 automated unit/invariant tests, and a 25,000-bond out-of-sample adversarial benchmark in ~27 seconds (well within the 3-minute limit).
+Completes end-to-end sample valuation, all 25 automated unit/extreme/invariant tests, and a 25,000-bond out-of-sample adversarial benchmark in ~28 seconds (well within the 3-minute limit).
 
 ### Option 2: Local Python / Make
 ```bash
@@ -64,7 +64,7 @@ make run      # or: python -m src.cli run
   ```bash
   python -m src.cli bench --count 100000
   ```
-* **Launch interactive Web UI & REST API (port 8000):**
+* **Launch interactive 3D Web UI & REST API (port 8000):**
   ```bash
   python -m src.cli serve --host 0.0.0.0 --port 8000
   # With Docker:

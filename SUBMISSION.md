@@ -17,7 +17,7 @@ From a trader or debt-capital-markets user perspective:
 **Decision Trade-off:** Chose a dual-precision architecture (`Decimal(28)` reference oracle + contiguous `Float64` NumPy SIMD kernel) rather than pure Python `Decimal` everywhere, preserving exact penny-level auditability while achieving 90k+ bonds/sec throughput.
 
 ## 3. User Interface Design
-Built a zero-dependency interactive Workstation UI (`src/ui/index.html` served via `ThreadingHTTPServer`) with term-sheet editing, curve-shift and demand-shock sliders, live KPIs (Dirty/Clean, Accrued, ModDur/DV01, Z-Spread, Clearing $P^*$, Elasticity $\varepsilon$), an SVG demand-curve visualizer $Q(P)$, adjusted cash-flow table, and a 10k-bond stress-test trigger.
+Built a zero-dependency 3D Workstation UI (`src/ui/index.html` served via `ThreadingHTTPServer`) featuring a real-time **draggable 3D Price–Yield–Duration Surface** with Phong-shaded quads and a pulsing valuation beacon, **3D extruded animated Cash-Flow Waterfall pillars** (color-coded for coupons, principal, and stubs with hover tooltips), an animated **Demand Elasticity $Q(P)$ clearing canvas**, eased KPI counters, stress-preset pills, and a live 10k-bond stress trigger.
 
 ## 4. System Architecture & Technical Approach
 * **Domain & Math Formulation:** Periodic yield discounting $P = \sum_i CF_i (1 + y/f)^{-f t_i}$ with exact `Decimal(28)` power/root-finding (safeguarded Newton-Raphson + bisection for YTM and Z-Spread). Embedded calls/puts use a 64-step basis-adjusted short-rate binomial lattice enforcing exercise boundaries. Institutional demand aggregates power-law cohorts with reservation-price tapering, solved monotonically for $Q(P^*) = \text{IssueSize}$.
@@ -28,15 +28,15 @@ Guaranteed invariants verified across out-of-sample adversarial tests (`tests/`)
 * **Accounting & Parity:** $|\text{Clean} + \text{Accrued} - \text{Dirty}| < 10^{-18}$; $|\text{Decimal(28)} - \text{SIMD Float64}| < 10^{-8}$.
 * **Yield & Option Calculus:** Strict $dP/dy < 0$ and convexity $> 0$ from $-2\%$ to $+25\%$ yield; $P_{\text{callable}} \le P_{\text{straight}}$ and $P_{\text{puttable}} \ge P_{\text{straight}}$.
 * **Schedules & Demand:** Adjusted dates are always business days; amortizing principal sums strictly to `face_value`; $Q(P)$ is strictly decreasing ($\varepsilon_P < 0$) and allocation $\le \text{IssueSize}$.
-* **Edge Cases & Concurrency:** Leap-year `ACT/ACT_ISDA` splits, Feb-EOM `30/360_US`, short/long front/back stubs, ex-dividend negative accrued continuity, and bit-for-bit identical prices under input permutation and 4-thread concurrent execution.
+* **Edge Cases & Concurrency:** 1-day overnight bonds, 50-year 600-period monthly bonds, century non-leap `2100` `ACT/ACT_ISDA`, ICMA Rule 251 long/short stubs, ex-dividend continuity, `-1.95` to `+1.50` extreme yields, matured/when-issued lifecycles, `NaN` JSON rejection, and bit-for-bit permutation/4-thread determinism.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Measured on Windows 11 / Python 3.13.15 / NumPy 2.5.4 (`python -m src.cli run`, 25,000 out-of-sample adversarial bonds, seed `20261206`, settlement `2026-12-07`):
-* **Peak Vectorized Pricing Throughput:** `90,674.6 bonds/sec` (`11.03 µs/bond` amortized).
-* **YTM Inversion Throughput:** `23,512.8 inversions/sec` (max round-trip error `2.63e-15`).
-* **250-Bond Batch Latency:** `p50 = 1.49 ms`, `p95 = 1.61 ms`, `p99 = 1.93 ms`.
+* **Peak Vectorized Pricing Throughput:** `78,039.6 bonds/sec` (`12.81 µs/bond` amortized).
+* **YTM Inversion Throughput:** `21,671.6 inversions/sec` (max round-trip error `2.63e-15`).
+* **250-Bond Batch Latency:** `p50 = 1.69 ms`, `p95 = 1.88 ms`, `p99 = 2.04 ms`.
 * **Exact vs. SIMD Parity Error:** Max `|Decimal(28) - Float64_SIMD| = 2.19e-12` across 200 diverse bonds.
-* **Total End-to-End Pipeline (sample + 16 tests + 25k benchmark):** `26.50s`.
+* **Total End-to-End Pipeline (sample + 25 tests + 25k benchmark):** `27.51s`.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 * **Trade-offs:** Padded `(N, M)` dense tensors enable pure SIMD matrix reductions at the cost of extra memory when mixing monthly 20-year bonds ($M=240$) with zero-coupon notes ($M=1$).

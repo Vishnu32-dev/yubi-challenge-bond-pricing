@@ -7,6 +7,7 @@ from datetime import date
 from decimal import Decimal, getcontext
 from typing import Optional
 
+from src.engine.calendar import add_months
 from src.engine.types import DayCountConvention
 
 getcontext().prec = 28
@@ -16,6 +17,38 @@ def _is_end_of_february(d: date) -> bool:
     if d.month != 2:
         return False
     return d.day == (29 if std_calendar.isleap(d.year) else 28)
+
+
+def _icma_quasi_periods_fraction(
+    start: date,
+    end: date,
+    ref_start: date,
+    ref_end: date,
+    frequency: int,
+) -> Decimal:
+    """Exact ICMA Rule 251 day-count fraction supporting both short and long stubs."""
+    ref_days = (ref_end - ref_start).days
+    if ref_days <= 0 or frequency <= 0 or (12 % frequency) != 0:
+        return Decimal((end - start).days) / Decimal("365")
+
+    if start >= ref_start and end <= ref_end:
+        return Decimal((end - start).days) / (Decimal(frequency) * Decimal(ref_days))
+
+    months = 12 // frequency
+    total = Decimal("0")
+    # Walk quasi-coupon periods covering [start, end] anchored on ref_end
+    q_end = ref_end
+    while q_end < end:
+        q_end = add_months(q_end, months, preserve_eom=True)
+    while q_end > start:
+        q_start = add_months(q_end, -months, preserve_eom=True)
+        seg_start = max(start, q_start)
+        seg_end = min(end, q_end)
+        if seg_end > seg_start:
+            q_days = (q_end - q_start).days
+            total += Decimal((seg_end - seg_start).days) / (Decimal(frequency) * Decimal(q_days))
+        q_end = q_start
+    return total
 
 
 def year_fraction(
@@ -56,10 +89,7 @@ def year_fraction(
     if convention == DayCountConvention.ACT_ACT_ICMA:
         r_start = ref_start or start
         r_end = ref_end or end
-        ref_days = (r_end - r_start).days
-        if ref_days <= 0 or frequency <= 0:
-            return Decimal((end - start).days) / Decimal("365")
-        return Decimal((end - start).days) / (Decimal(frequency) * Decimal(ref_days))
+        return _icma_quasi_periods_fraction(start, end, r_start, r_end, frequency)
 
     if convention == DayCountConvention.THIRTY_360_US:
         d1 = start.day

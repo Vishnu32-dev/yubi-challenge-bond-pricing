@@ -53,7 +53,14 @@ class BondPricingHandler(BaseHTTPRequestHandler):
         if length <= 0 or length > 2_000_000:
             raise ValueError("Invalid request body size")
         raw = self.rfile.read(length)
-        return json.loads(raw.decode("utf-8"))
+
+        def _reject_nonfinite(constant: str) -> Any:
+            raise ValueError(f"Non-finite JSON constant rejected: {constant}")
+
+        parsed = json.loads(raw.decode("utf-8"), parse_constant=_reject_nonfinite)
+        if not isinstance(parsed, dict):
+            raise ValueError("Request body must be a JSON object")
+        return parsed
 
     def do_GET(self) -> None:
         if self.path == "/" or self.path.startswith("/index.html"):

@@ -147,7 +147,7 @@ def solve_ytm_exact(
 
     f_low, _ = f_and_df(low)
     f_high, _ = f_and_df(high)
-    while f_high > _ZERO and high < Decimal("20.0"):
+    while f_high > _ZERO and high < Decimal("200.0"):
         high *= Decimal("2")
         f_high, _ = f_and_df(high)
 
@@ -155,10 +155,11 @@ def solve_ytm_exact(
         raise ValueError(f"Could not bracket YTM for bond {bond.isin} at dirty price {target_dirty_price}")
 
     y = max(low + Decimal("0.001"), min(high - Decimal("0.001"), bond.coupon_rate if bond.coupon_rate > _ZERO else Decimal("0.07")))
+    eff_tol = tol * min(_ONE, target_dirty_price / _HUNDRED)
 
     for _ in range(max_iter):
         val, deriv = f_and_df(y)
-        if abs(val) <= tol:
+        if abs(val) <= eff_tol:
             return y
         if val > _ZERO:
             low = max(low, y)
@@ -206,10 +207,19 @@ def solve_z_spread_exact(
     tol: Decimal = Decimal("1e-9"),
 ) -> Decimal:
     """Solve constant Z-spread (in basis points) over the benchmark curve."""
+    schedule = build_cash_flow_schedule(bond, forward_rate_fn=curve.forward_rate if bond.coupon_type == CouponType.FLOATING else None)
+    if not _buyer_cash_flows(bond, settlement_date, schedule):
+        return _ZERO
+
     low = Decimal("-1000")
     high = Decimal("5000")
 
-    for _ in range(90):
+    while price_from_curve_exact(bond, settlement_date, curve, z_spread_bps=low)[0] < target_dirty_price and low > Decimal("-5000"):
+        low -= Decimal("1000")
+    while price_from_curve_exact(bond, settlement_date, curve, z_spread_bps=high)[0] > target_dirty_price and high < Decimal("50000"):
+        high *= Decimal("2")
+
+    for _ in range(100):
         mid = (low + high) / Decimal("2")
         p_mid, _, _, _ = price_from_curve_exact(bond, settlement_date, curve, z_spread_bps=mid)
         diff = p_mid - target_dirty_price
@@ -321,11 +331,15 @@ def price_bond_full(
         bond, settlement_date, resolved_ytm, schedule=schedule, curve=curve
     )
 
-    # DV01 computed via central 1bp finite difference for exact consistency across irregular stubs
+    # DV01 computed via central 1bp finite difference (with one-sided fallback near -freq boundary)
     bp = Decimal("0.0001")
+    freq = Decimal(max(1, bond.frequency.value if bond.frequency != Frequency.ZERO else 2))
     p_up, _, _, _, _, _ = price_from_yield_exact(bond, settlement_date, resolved_ytm + bp, schedule=schedule, curve=curve)
-    p_dn, _, _, _, _, _ = price_from_yield_exact(bond, settlement_date, resolved_ytm - bp, schedule=schedule, curve=curve)
-    dv01 = (p_dn - p_up) / Decimal("2")
+    if _ONE + ((resolved_ytm - bp) / freq) > Decimal("1e-6"):
+        p_dn, _, _, _, _, _ = price_from_yield_exact(bond, settlement_date, resolved_ytm - bp, schedule=schedule, curve=curve)
+        dv01 = (p_dn - p_up) / Decimal("2")
+    else:
+        dv01 = dirty - p_up
 
     z_spread: Optional[Decimal] = None
     if curve is not None:

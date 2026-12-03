@@ -77,7 +77,8 @@ class TestElasticityAndAPI(unittest.TestCase):
             with urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
                 self.assertEqual(resp.status, 200)
                 html = resp.read().decode("utf-8")
-                self.assertIn("Yubi High-Precision Bond Pricing", html)
+                self.assertIn("Yubi 3D Fixed-Income Pricing", html)
+                self.assertIn("surface3d", html)
 
             req = Request(
                 f"http://127.0.0.1:{port}/api/price",

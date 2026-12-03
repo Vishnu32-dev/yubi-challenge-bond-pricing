@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yubi Fixed-Income Pricing &amp; Elasticity Workstation</title>
+  <title>Yubi Fixed-Income 3D Pricing &amp; Elasticity Workstation</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
+      --bg: #050814;
+      --panel: rgba(13, 20, 38, 0.78);
+      --panel-solid: #0f172a;
+      --panel-2: rgba(23, 33, 58, 0.85);
+      --border: rgba(100, 116, 139, 0.28);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #818cf8;
@@ -21,74 +23,196 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.08), transparent 45%),
+        var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 20px;
+      padding: 18px 22px 32px;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .container { max-width: 1320px; margin: 0 auto; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+      gap: 14px; padding: 14px 18px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-    .badge {
-      background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 10px;
-      border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .orb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #a5f3fc, #0284c7);
+      box-shadow: 0 0 16px #38bdf8;
+      animation: pulseOrb 2.4s ease-in-out infinite;
     }
-    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
-    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 12px #38bdf8; }
+      50% { transform: scale(1.18); box-shadow: 0 0 24px #34d399; }
+    }
+    h1 { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 5px 11px;
+      border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .pill:hover { background: rgba(56, 189, 248, 0.24); transform: translateY(-1px); }
+    .pill.live { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.35); cursor: default; }
+
+    .layout { display: grid; grid-template-columns: 370px 1fr; gap: 18px; }
+    @media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
+
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
-    .card h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 12px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    .card:hover { border-color: var(--border-glow); }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;
+    }
+    .card h2 {
+      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); font-weight: 700;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
     input, select {
       width: 100%; background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.86rem;
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.84rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
     .btn-row { display: flex; gap: 10px; margin-top: 14px; }
     button {
-      flex: 1; background: var(--accent); color: #082f49; font-weight: 700;
-      border: none; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 0.86rem;
+      flex: 1; background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #04101d; font-weight: 700; border: none; border-radius: 9px;
+      padding: 10px 12px; cursor: pointer; font-size: 0.84rem;
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
     }
-    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    button:hover { opacity: 0.92; }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.secondary {
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); box-shadow: none;
+    }
+    button.mini { flex: 0 0 auto; padding: 4px 10px; font-size: 0.72rem; border-radius: 6px; }
+
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi .label { font-size: 0.74rem; color: var(--muted); }
-    .kpi .value { font-size: 1.25rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
-    svg.chart { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; border: 1px solid var(--border); }
-    .table-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); }
-    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; }
+    @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      position: relative; overflow: hidden;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.45); }
+    .kpi::after {
+      content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+      transform: skewX(-20deg); transition: left 0.6s ease;
+    }
+    .kpi.flash::after { left: 150%; }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); }
+    .kpi .value {
+      font-size: 1.22rem; font-weight: 700; margin-top: 3px;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+    .kpi .delta { font-size: 0.7rem; color: var(--accent); margin-top: 2px; }
+
+    .viz-row { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1120px) { .viz-row { grid-template-columns: 1fr; } }
+
+    .canvas-box {
+      position: relative; width: 100%; height: 300px;
+      background: radial-gradient(circle at 50% 45%, #0f1b35, #060a17);
+      border-radius: 10px; border: 1px solid var(--border); overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .canvas-hint {
+      position: absolute; bottom: 8px; left: 10px; font-size: 0.7rem;
+      color: rgba(148, 163, 184, 0.85); pointer-events: none;
+      background: rgba(5, 8, 20, 0.6); padding: 2px 8px; border-radius: 6px;
+    }
+    .tooltip {
+      position: absolute; pointer-events: none; display: none;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border-glow);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.74rem; color: var(--text);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); z-index: 10; white-space: nowrap;
+    }
+
+    .bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .bottom-row { grid-template-columns: 1fr; } }
+
+    .table-wrap { max-height: 270px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid rgba(51, 65, 85, 0.45); }
+    th { position: sticky; top: 0; background: #162036; color: var(--muted); font-weight: 600; z-index: 2; }
     th:first-child, td:first-child { text-align: left; }
-    .status { font-size: 0.82rem; color: var(--green); margin-top: 8px; min-height: 20px; }
+    tr:hover td { background: rgba(56, 189, 248, 0.06); }
+    .status { font-size: 0.8rem; color: var(--green); margin-top: 10px; min-height: 20px; }
     .status.err { color: var(--red); }
+    .bench-box {
+      margin-top: 10px; padding: 10px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+      font-size: 0.76rem; color: var(--muted); display: none;
+    }
+    .bench-box.show { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div>
-      <h1>Yubi High-Precision Bond Pricing &amp; Elasticity Engine</h1>
-      <div style="font-size:0.84rem; color:var(--muted);">Deterministic Decimal(28) Reference Oracle + SIMD Batch Kernel + Institutional Demand Clearing</div>
+    <div class="brand">
+      <div class="orb"></div>
+      <div>
+        <h1>Yubi 3D Fixed-Income Pricing &amp; Elasticity Terminal</h1>
+        <div class="sub">Decimal(28) Reference Oracle • SIMD Float64 Batch Kernel • Real-Time 3D Valuation Surface</div>
+      </div>
     </div>
-    <span class="badge">Problem 1 • Institutional Fixed Income</span>
+    <div class="header-actions">
+      <span class="pill" id="btnNegYield">Stress: -1.5% Yield</span>
+      <span class="pill" id="btnDemandShock">Stress: 0.70x Demand</span>
+      <span class="pill" id="btnRateShock">Stress: +200bps Curve</span>
+      <span class="pill live">● Engine Deterministic</span>
+    </div>
   </header>
 
-  <div class="grid">
+  <div class="layout">
     <div class="card">
-      <h2>Term Sheet &amp; Market Controls</h2>
+      <div class="card-header">
+        <h2>Term Sheet &amp; Market Controls</h2>
+      </div>
       <div style="margin-bottom:10px;">
-        <label>Load Sample Instrument</label>
+        <label>Institutional Instrument Preset</label>
         <select id="presetSelect"></select>
       </div>
       <div class="form-grid">
@@ -142,31 +266,68 @@
       </div>
       <div class="btn-row">
         <button id="priceBtn">Price &amp; Clear Book</button>
-        <button id="benchBtn" class="secondary">Run 10k Stress</button>
+        <button id="benchBtn" class="secondary">Run 10k SIMD Stress</button>
       </div>
       <div id="statusMsg" class="status"></div>
-      <div id="benchBox" style="margin-top:12px; font-size:0.8rem; color:var(--muted);"></div>
+      <div id="benchBox" class="bench-box"></div>
     </div>
 
     <div>
       <div class="kpis">
-        <div class="kpi"><div class="label">Dirty Price</div><div id="kpiDirty" class="value">—</div></div>
-        <div class="kpi"><div class="label">Clean Price</div><div id="kpiClean" class="value">—</div></div>
-        <div class="kpi"><div class="label">Accrued Interest</div><div id="kpiAccrued" class="value">—</div></div>
-        <div class="kpi"><div class="label">Modified Duration / DV01</div><div id="kpiDur" class="value">—</div></div>
-        <div class="kpi"><div class="label">Convexity</div><div id="kpiConv" class="value">—</div></div>
-        <div class="kpi"><div class="label">Z-Spread (bps)</div><div id="kpiZ" class="value">—</div></div>
-        <div class="kpi"><div class="label">Clearing Price / Yield</div><div id="kpiClear" class="value">—</div></div>
-        <div class="kpi"><div class="label">Price Elasticity (ε)</div><div id="kpiElast" class="value">—</div></div>
+        <div class="kpi"><div class="label">Dirty Price</div><div id="kpiDirty" class="value">—</div><div id="kpiDirtySub" class="delta">PV at Settlement</div></div>
+        <div class="kpi"><div class="label">Clean Price</div><div id="kpiClean" class="value">—</div><div id="kpiCleanSub" class="delta">Dirty − Accrued</div></div>
+        <div class="kpi"><div class="label">Accrued Interest</div><div id="kpiAccrued" class="value">—</div><div id="kpiAccSub" class="delta">Day-Count Exact</div></div>
+        <div class="kpi"><div class="label">Mod. Duration / DV01</div><div id="kpiDur" class="value">—</div><div id="kpiDurSub" class="delta">1bp Price Sensitivity</div></div>
+        <div class="kpi"><div class="label">Convexity</div><div id="kpiConv" class="value">—</div><div id="kpiConvSub" class="delta">Curvature Risk</div></div>
+        <div class="kpi"><div class="label">Z-Spread (bps)</div><div id="kpiZ" class="value">—</div><div id="kpiZSub" class="delta">Over Benchmark Curve</div></div>
+        <div class="kpi"><div class="label">Clearing Price / Yield</div><div id="kpiClear" class="value">—</div><div id="kpiClearSub" class="delta">Q(P*) = Issue Size</div></div>
+        <div class="kpi"><div class="label">Price Elasticity (ε)</div><div id="kpiElast" class="value">—</div><div id="kpiElastSub" class="delta">d(ln Q) / d(ln P)</div></div>
       </div>
 
-      <div class="two-col">
+      <div class="viz-row">
         <div class="card">
-          <h2>Price Elasticity of Demand Curve Q(P)</h2>
-          <svg id="demandChart" class="chart" viewBox="0 0 500 220"></svg>
+          <div class="card-header">
+            <h2>3D Interactive Price–Yield–Duration Surface</h2>
+            <div style="display:flex; gap:6px;">
+              <button class="secondary mini" id="toggleOrbitBtn">Auto-Orbit: ON</button>
+              <button class="secondary mini" id="resetCamBtn">Reset 3D</button>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="surface3d"></canvas>
+            <div class="canvas-hint">Drag to orbit 3D surface • Scroll to zoom • Pulsing beacon = live valuation</div>
+          </div>
         </div>
+
         <div class="card">
-          <h2>Cash-Flow Schedule (Adjusted Dates)</h2>
+          <div class="card-header">
+            <h2>Demand Elasticity &amp; Clearing Gauge</h2>
+            <span id="btcTag" style="font-size:0.74rem; color:var(--green); font-weight:600;">Bid/Cover: —</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="elasticityCanvas"></canvas>
+            <div class="canvas-hint">Institutional Demand Q(P) vs Issue Supply Ceiling</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="card">
+          <div class="card-header">
+            <h2>3D Cash-Flow Waterfall Pillars</h2>
+            <span style="font-size:0.72rem; color:var(--muted);">Cyan: Coupon • Emerald: Principal • Amber: Stub</span>
+          </div>
+          <div class="canvas-box" style="height:270px;">
+            <canvas id="cf3d"></canvas>
+            <div id="cfTooltip" class="tooltip"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Adjusted Cash-Flow Schedule</h2>
+            <span id="cfCountTag" style="font-size:0.72rem; color:var(--muted);">0 periods</span>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -184,7 +345,399 @@
 <script>
   let samplePayload = null;
   let activeExtra = {};
+  let latestPricing = null;
+  let latestClearing = null;
 
+  // ---------- Animated Numeric KPI Interpolator ----------
+  const kpiState = {};
+  function animateKpi(id, targetText, numericVal, formatter) {
+    const el = document.getElementById(id);
+    const card = el.closest('.kpi');
+    if (card) {
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+    }
+    if (numericVal === null || Number.isNaN(numericVal)) {
+      el.textContent = targetText;
+      return;
+    }
+    const startVal = kpiState[id] !== undefined ? kpiState[id] : numericVal;
+    const t0 = performance.now();
+    const dur = 420;
+    function step(now) {
+      const u = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - u, 3);
+      const cur = startVal + (numericVal - startVal) * eased;
+      el.textContent = formatter(cur);
+      if (u < 1) requestAnimationFrame(step);
+      else { kpiState[id] = numericVal; el.textContent = targetText; }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---------- Real-Time 3D Price-Yield-Maturity Surface ----------
+  const cam = { yaw: -0.68, pitch: 0.48, zoom: 1.0, autoOrbit: true, dragging: false, lx: 0, ly: 0 };
+  const surfaceCanvas = document.getElementById('surface3d');
+
+  surfaceCanvas.addEventListener('mousedown', (e) => { cam.dragging = true; cam.lx = e.clientX; cam.ly = e.clientY; });
+  window.addEventListener('mouseup', () => { cam.dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!cam.dragging) return;
+    cam.yaw += (e.clientX - cam.lx) * 0.008;
+    cam.pitch = Math.max(0.15, Math.min(1.25, cam.pitch + (e.clientY - cam.ly) * 0.007));
+    cam.lx = e.clientX; cam.ly = e.clientY;
+  });
+  surfaceCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.zoom = Math.max(0.65, Math.min(1.8, cam.zoom - e.deltaY * 0.001));
+  }, { passive: false });
+
+  document.getElementById('toggleOrbitBtn').onclick = (e) => {
+    cam.autoOrbit = !cam.autoOrbit;
+    e.target.textContent = `Auto-Orbit: ${cam.autoOrbit ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('resetCamBtn').onclick = () => {
+    cam.yaw = -0.68; cam.pitch = 0.48; cam.zoom = 1.0;
+  };
+
+  function project3D(x, y, z, w, h) {
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    const dist = 4.2 / cam.zoom;
+    const scale = (Math.min(w, h) * 0.85) / (dist + z2);
+    return { sx: w * 0.5 + x1 * scale, sy: h * 0.54 - y2 * scale, depth: z2, scale };
+  }
+
+  function surfaceHeight(yVal, durScale, coupon) {
+    const f = 2.0;
+    const t = Math.max(0.5, durScale);
+    const df = Math.pow(Math.max(0.05, 1 + yVal / f), -f * t);
+    const annuity = Math.abs(yVal) < 1e-4 ? t : (1 - df) / yVal;
+    const price = 100 * (coupon * annuity + df);
+    return (price - 100) / 55.0;
+  }
+
+  function renderSurface3D(timeMs) {
+    const rect = surfaceCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (surfaceCanvas.width !== Math.floor(rect.width * dpr) || surfaceCanvas.height !== Math.floor(rect.height * dpr)) {
+      surfaceCanvas.width = Math.floor(rect.width * dpr);
+      surfaceCanvas.height = Math.floor(rect.height * dpr);
+    }
+    const ctx = surfaceCanvas.getContext('2d');
+    const W = surfaceCanvas.width, H = surfaceCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (cam.autoOrbit && !cam.dragging) cam.yaw += 0.0032;
+
+    const nx = 18, nz = 14;
+    const coupon = Number(document.getElementById('couponRate').value || 0.075);
+    const curYtm = latestPricing ? latestPricing.ytm_pct / 100 : 0.075;
+    const curDur = latestPricing ? Math.max(1.0, latestPricing.macaulay_duration) : 5.0;
+
+    const pts = [];
+    for (let ix = 0; ix <= nx; ix++) {
+      pts[ix] = [];
+      const u = ix / nx;
+      const yGrid = -0.02 + u * 0.20;
+      const x = (u - 0.5) * 2.2;
+      for (let iz = 0; iz <= nz; iz++) {
+        const v = iz / nz;
+        const tGrid = 1.0 + v * 14.0;
+        const z = (v - 0.5) * 2.0;
+        const wave = 0.015 * Math.sin(timeMs * 0.002 + ix * 0.4 + iz * 0.35);
+        const hVal = Math.max(-0.95, Math.min(1.15, surfaceHeight(yGrid, tGrid, coupon) + wave));
+        const p3 = project3D(x, hVal, z, W, H);
+        pts[ix][iz] = { ...p3, hVal, yGrid, tGrid };
+      }
+    }
+
+    const quads = [];
+    for (let ix = 0; ix < nx; ix++) {
+      for (let iz = 0; iz < nz; iz++) {
+        const a = pts[ix][iz], b = pts[ix + 1][iz], c = pts[ix + 1][iz + 1], d = pts[ix][iz + 1];
+        const avgDepth = (a.depth + b.depth + c.depth + d.depth) * 0.25;
+        const avgH = (a.hVal + b.hVal + c.hVal + d.hVal) * 0.25;
+        const slopeX = (b.hVal - a.hVal) * 3.0;
+        const slopeZ = (d.hVal - a.hVal) * 3.0;
+        const light = Math.max(0.28, Math.min(1.0, 0.68 - slopeX * 0.32 + slopeZ * 0.24));
+        quads.push({ a, b, c, d, avgDepth, avgH, light });
+      }
+    }
+    quads.sort((q1, q2) => q2.avgDepth - q1.avgDepth);
+
+    for (const q of quads) {
+      const t = Math.max(0, Math.min(1, (q.avgH + 0.7) / 1.6));
+      const r = Math.round((20 + (1 - t) * 105) * q.light);
+      const g = Math.round((85 + t * 145) * q.light);
+      const bCol = Math.round((190 + t * 65) * q.light);
+
+      ctx.beginPath();
+      ctx.moveTo(q.a.sx, q.a.sy);
+      ctx.lineTo(q.b.sx, q.b.sy);
+      ctx.lineTo(q.c.sx, q.c.sy);
+      ctx.lineTo(q.d.sx, q.d.sy);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${r}, ${g}, ${bCol}, 0.84)`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(148, 226, 255, ${0.14 + t * 0.16})`;
+      ctx.lineWidth = 0.8 * dpr;
+      ctx.stroke();
+    }
+
+    const uLive = Math.max(0, Math.min(1, (curYtm + 0.02) / 0.20));
+    const vLive = Math.max(0, Math.min(1, (curDur - 1.0) / 14.0));
+    const hLive = Math.max(-0.95, Math.min(1.15, surfaceHeight(curYtm, curDur, coupon)));
+    const xL = (uLive - 0.5) * 2.2, zL = (vLive - 0.5) * 2.0;
+    const topPt = project3D(xL, hLive + 0.04, zL, W, H);
+    const basePt = project3D(xL, -0.75, zL, W, H);
+
+    ctx.beginPath();
+    ctx.setLineDash([4 * dpr, 4 * dpr]);
+    ctx.moveTo(basePt.sx, basePt.sy);
+    ctx.lineTo(topPt.sx, topPt.sy);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+    ctx.lineWidth = 1.6 * dpr;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const pulse = 5.5 + 3.5 * Math.sin(timeMs * 0.005);
+    const grad = ctx.createRadialGradient(topPt.sx, topPt.sy, 1, topPt.sx, topPt.sy, pulse * 2.6 * dpr);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.35, '#34d399');
+    grad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(topPt.sx, topPt.sy, pulse * 2.6 * dpr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
+    ctx.font = `${11 * dpr}px sans-serif`;
+    const xLabel = project3D(1.18, -0.65, -1.0, W, H);
+    const zLabel = project3D(-1.1, -0.65, 1.12, W, H);
+    ctx.fillText('Yield (-2% → 18%)', xLabel.sx - 45 * dpr, xLabel.sy);
+    ctx.fillText('Duration (1Y → 15Y)', zLabel.sx - 25 * dpr, zLabel.sy);
+
+    requestAnimationFrame(renderSurface3D);
+  }
+  requestAnimationFrame(renderSurface3D);
+
+  // ---------- Animated 3D Cash-Flow Pillars ----------
+  const cfCanvas = document.getElementById('cf3d');
+  const cfTooltip = document.getElementById('cfTooltip');
+  let cfBars = [];
+  let cfAnimProgress = 0;
+  let cfHoverIdx = -1;
+
+  function setCashFlowsFor3D(flows) {
+    cfBars = flows.slice(0, 32);
+    cfAnimProgress = 0;
+  }
+
+  cfCanvas.addEventListener('mousemove', (e) => {
+    const rect = cfCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let found = -1;
+    for (let i = 0; i < cfBars.length; i++) {
+      const b = cfBars[i]._hit;
+      if (b && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+        found = i; break;
+      }
+    }
+    cfHoverIdx = found;
+    if (found >= 0) {
+      const cf = cfBars[found];
+      cfTooltip.style.display = 'block';
+      cfTooltip.style.left = Math.min(rect.width - 170, mx + 12) + 'px';
+      cfTooltip.style.top = Math.max(8, my - 56) + 'px';
+      cfTooltip.innerHTML = `<strong>P${cf.period}${cf.is_stub ? ' (Stub)' : ''}</strong> • ${cf.payment_date}<br/>Coupon: ${cf.coupon_amount.toFixed(4)}<br/>Principal: ${cf.principal_amount.toFixed(2)}<br/>DCF: ${cf.dcf.toFixed(4)}`;
+    } else {
+      cfTooltip.style.display = 'none';
+    }
+  });
+  cfCanvas.addEventListener('mouseleave', () => { cfHoverIdx = -1; cfTooltip.style.display = 'none'; });
+
+  function renderCF3D() {
+    const rect = cfCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (cfCanvas.width !== Math.floor(rect.width * dpr) || cfCanvas.height !== Math.floor(rect.height * dpr)) {
+      cfCanvas.width = Math.floor(rect.width * dpr);
+      cfCanvas.height = Math.floor(rect.height * dpr);
+    }
+    const ctx = cfCanvas.getContext('2d');
+    const W = cfCanvas.width, H = cfCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (cfAnimProgress < 1) cfAnimProgress = Math.min(1, cfAnimProgress + 0.045);
+    const ease = 1 - Math.pow(1 - cfAnimProgress, 3);
+
+    if (!cfBars.length) { requestAnimationFrame(renderCF3D); return; }
+
+    const maxTot = Math.max(...cfBars.map(c => c.total_amount), 1);
+    const padL = 34 * dpr, padR = 24 * dpr, baseY = H - 28 * dpr, maxH = H - 64 * dpr;
+    const availW = W - padL - padR;
+    const step = availW / cfBars.length;
+    const barW = Math.max(6 * dpr, Math.min(26 * dpr, step * 0.62));
+    const dx = barW * 0.36, dy = barW * 0.24;
+
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(padL - 8 * dpr, baseY);
+    ctx.lineTo(W - padR + dx, baseY);
+    ctx.lineTo(W - padR + dx - 10 * dpr, baseY + 14 * dpr);
+    ctx.lineTo(padL - 18 * dpr, baseY + 14 * dpr);
+    ctx.closePath();
+    ctx.fill();
+
+    cfBars.forEach((cf, idx) => {
+      const x = padL + idx * step + (step - barW) * 0.5;
+      const totH = (cf.total_amount / maxTot) * maxH * ease;
+      const coupH = (cf.coupon_amount / maxTot) * maxH * ease;
+      const prinH = totH - coupH;
+      const yTop = baseY - totH;
+      const isHover = idx === cfHoverIdx;
+
+      cf._hit = { x: x / dpr, y: (yTop - dy) / dpr, w: (barW + dx) / dpr, h: (totH + dy + 8 * dpr) / dpr };
+
+      const draw3DBox = (bx, by, bw, bh, cFront, cSide, cTop) => {
+        if (bh <= 0.5) return;
+        ctx.fillStyle = cFront;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = cSide;
+        ctx.beginPath();
+        ctx.moveTo(bx + bw, by);
+        ctx.lineTo(bx + bw + dx, by - dy);
+        ctx.lineTo(bx + bw + dx, by + bh - dy);
+        ctx.lineTo(bx + bw, by + bh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = cTop;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + dx, by - dy);
+        ctx.lineTo(bx + bw + dx, by - dy);
+        ctx.lineTo(bx + bw, by);
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      const coupFront = cf.is_stub ? (isHover ? '#fcd34d' : '#f59e0b') : (isHover ? '#7dd3fc' : '#0284c7');
+      const coupSide = cf.is_stub ? '#b45309' : '#075985';
+      const coupTop = cf.is_stub ? '#fde68a' : '#38bdf8';
+      draw3DBox(x, baseY - coupH, barW, coupH, coupFront, coupSide, coupTop);
+
+      if (prinH > 0.5) {
+        draw3DBox(x, yTop, barW, prinH, isHover ? '#6ee7b7' : '#10b981', '#065f46', '#a7f3d0');
+      }
+    });
+
+    requestAnimationFrame(renderCF3D);
+  }
+  requestAnimationFrame(renderCF3D);
+
+  // ---------- Animated Price Elasticity of Demand Curve ----------
+  const elCanvas = document.getElementById('elasticityCanvas');
+  let elAnim = 0;
+
+  function renderElasticity(timeMs) {
+    const rect = elCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (elCanvas.width !== Math.floor(rect.width * dpr) || elCanvas.height !== Math.floor(rect.height * dpr)) {
+      elCanvas.width = Math.floor(rect.width * dpr);
+      elCanvas.height = Math.floor(rect.height * dpr);
+    }
+    const ctx = elCanvas.getContext('2d');
+    const W = elCanvas.width, H = elCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!latestClearing) { requestAnimationFrame(renderElasticity); return; }
+
+    if (elAnim < 1) elAnim = Math.min(1, elAnim + 0.05);
+    const ease = 1 - Math.pow(1 - elAnim, 3);
+
+    const samples = latestClearing.curve_samples;
+    const issueSize = latestClearing.issue_size_units;
+    const pStar = latestClearing.clearing_price;
+    const minP = Math.min(...samples.map(s => s.price));
+    const maxP = Math.max(...samples.map(s => s.price));
+    const maxQ = Math.max(issueSize * 1.2, ...samples.map(s => s.total_demand_units));
+
+    const padL = 48 * dpr, padR = 24 * dpr, padT = 26 * dpr, padB = 34 * dpr;
+    const mapX = p => padL + ((p - minP) / Math.max(1e-6, maxP - minP)) * (W - padL - padR);
+    const mapY = q => H - padB - (q / Math.max(1e-6, maxQ)) * (H - padT - padB);
+
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
+    ctx.lineWidth = 1 * dpr;
+    for (let g = 0; g <= 4; g++) {
+      const gy = padT + (g / 4) * (H - padT - padB);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+    }
+
+    const supY = mapY(issueSize);
+    ctx.beginPath();
+    ctx.setLineDash([6 * dpr, 4 * dpr]);
+    ctx.moveTo(padL, supY); ctx.lineTo(W - padR, supY);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.6 * dpr;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = `${10 * dpr}px sans-serif`;
+    ctx.fillText(`Supply Cap: ${(issueSize / 1e6).toFixed(2)}M`, padL + 6 * dpr, supY - 6 * dpr);
+
+    const pts = samples.map(s => ({ x: mapX(s.price), y: mapY(s.total_demand_units * ease) }));
+    const areaGrad = ctx.createLinearGradient(0, padT, 0, H - padB);
+    areaGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+    areaGrad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+
+    ctx.beginPath();
+    pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.lineTo(pts[pts.length - 1].x, H - padB);
+    ctx.lineTo(pts[0].x, H - padB);
+    ctx.closePath();
+    ctx.fillStyle = areaGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.6 * dpr;
+    ctx.stroke();
+
+    const cx = mapX(pStar);
+    const cy = supY;
+    ctx.beginPath();
+    ctx.setLineDash([3 * dpr, 3 * dpr]);
+    ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+    ctx.lineWidth = 1.4 * dpr;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const rPulse = 5 + 2.5 * Math.sin(timeMs * 0.006);
+    ctx.fillStyle = 'rgba(52, 211, 153, 0.25)';
+    ctx.beginPath(); ctx.arc(cx, cy, rPulse * 2.1 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5 * dpr, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = `${10.5 * dpr}px sans-serif`;
+    ctx.fillText(`P*=${pStar.toFixed(2)}`, Math.min(W - padR - 60 * dpr, cx + 8 * dpr), Math.max(padT + 14 * dpr, cy - 10 * dpr));
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`${minP.toFixed(1)}`, padL, H - 12 * dpr);
+    ctx.fillText(`${maxP.toFixed(1)}`, W - padR - 28 * dpr, H - 12 * dpr);
+
+    requestAnimationFrame(renderElasticity);
+  }
+  requestAnimationFrame(renderElasticity);
+
+  // ---------- Preset & API Integration ----------
   async function loadSamples() {
     const res = await fetch('/api/sample');
     samplePayload = await res.json();
@@ -212,6 +765,8 @@
     document.getElementById('dayCount').value = b.day_count;
     document.getElementById('bdc').value = b.bdc;
     document.getElementById('calendarId').value = b.calendar_id;
+    document.getElementById('curveShift').value = '0';
+    document.getElementById('demandMult').value = '1.00';
     activeExtra = {
       coupon_type: b.coupon_type || 'FIXED',
       stub_type: b.stub_type || 'SHORT_FRONT',
@@ -224,34 +779,10 @@
     runPricing();
   }
 
-  function renderChart(samples, issueSize, clearingPrice) {
-    const svg = document.getElementById('demandChart');
-    const W = 500, H = 220, pad = 34;
-    const xs = samples.map(s => s.price);
-    const ys = samples.map(s => s.total_demand_units);
-    const minX = Math.min(...xs), maxX = Math.max(...xs);
-    const maxY = Math.max(issueSize * 1.15, ...ys);
-    const mapX = x => pad + ((x - minX) / Math.max(1e-6, maxX - minX)) * (W - 2 * pad);
-    const mapY = y => H - pad - (y / Math.max(1e-6, maxY)) * (H - 2 * pad);
-
-    const pathD = samples.map((s, i) => `${i === 0 ? 'M' : 'L'} ${mapX(s.price).toFixed(1)} ${mapY(s.total_demand_units).toFixed(1)}`).join(' ');
-    const supplyY = mapY(issueSize).toFixed(1);
-    const clearX = mapX(clearingPrice).toFixed(1);
-
-    svg.innerHTML = `
-      <line x1="${pad}" y1="${supplyY}" x2="${W - pad}" y2="${supplyY}" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.5"/>
-      <text x="${W - pad - 120}" y="${Number(supplyY) - 6}" fill="#fbbf24" font-size="11">Issue Size (${(issueSize/1e6).toFixed(2)}M)</text>
-      <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-      <line x1="${clearX}" y1="${pad}" x2="${clearX}" y2="${H - pad}" stroke="#34d399" stroke-dasharray="3,3" stroke-width="1.5"/>
-      <circle cx="${clearX}" cy="${supplyY}" r="4.5" fill="#34d399"/>
-      <text x="${pad}" y="${H - 10}" fill="#94a3b8" font-size="11">Price ${minX.toFixed(1)} → ${maxX.toFixed(1)} | Clearing P* = ${clearingPrice.toFixed(3)}</text>
-    `;
-  }
-
   async function runPricing() {
     const status = document.getElementById('statusMsg');
     status.className = 'status';
-    status.textContent = 'Computing exact Decimal(28) valuation & demand clearing...';
+    status.textContent = 'Computing Decimal(28) valuation & equilibrium clearing...';
     const freq = Number(document.getElementById('frequency').value);
     const couponType = freq === 0 ? 'ZERO_COUPON' : (activeExtra.coupon_type === 'ZERO_COUPON' ? 'FIXED' : (activeExtra.coupon_type || 'FIXED'));
 
@@ -276,24 +807,35 @@
 
     try {
       const res = await fetch('/api/price', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Pricing failed');
 
       const p = data.pricing;
       const c = data.market_clearing;
-      document.getElementById('kpiDirty').textContent = p.dirty_price.toFixed(4);
-      document.getElementById('kpiClean').textContent = p.clean_price.toFixed(4);
-      document.getElementById('kpiAccrued').textContent = p.accrued_interest.toFixed(4);
-      document.getElementById('kpiDur').textContent = `${p.modified_duration.toFixed(3)} / ${p.dv01.toFixed(4)}`;
-      document.getElementById('kpiConv').textContent = p.convexity.toFixed(3);
-      document.getElementById('kpiZ').textContent = p.z_spread_bps !== null ? `${p.z_spread_bps.toFixed(2)} bps` : '—';
-      document.getElementById('kpiClear').textContent = `${c.clearing_price.toFixed(3)} (${c.clearing_yield_pct.toFixed(3)}%)`;
-      document.getElementById('kpiElast').textContent = c.point_price_elasticity_at_clearing.toFixed(3);
+      latestPricing = p;
+      latestClearing = c;
+      elAnim = 0;
 
-      const tbody = document.getElementById('cfBody');
-      tbody.innerHTML = p.cash_flows.map(cf => `
+      animateKpi('kpiDirty', p.dirty_price.toFixed(4), p.dirty_price, v => v.toFixed(4));
+      animateKpi('kpiClean', p.clean_price.toFixed(4), p.clean_price, v => v.toFixed(4));
+      animateKpi('kpiAccrued', p.accrued_interest.toFixed(4), p.accrued_interest, v => v.toFixed(4));
+      animateKpi('kpiDur', `${p.modified_duration.toFixed(3)} / ${p.dv01.toFixed(4)}`, p.modified_duration, v => `${v.toFixed(3)} / ${p.dv01.toFixed(4)}`);
+      animateKpi('kpiConv', p.convexity.toFixed(3), p.convexity, v => v.toFixed(3));
+      animateKpi('kpiZ', p.z_spread_bps !== null ? `${p.z_spread_bps.toFixed(2)} bps` : '—', p.z_spread_bps, v => `${v.toFixed(2)} bps`);
+      animateKpi('kpiClear', `${c.clearing_price.toFixed(3)} (${c.clearing_yield_pct.toFixed(3)}%)`, c.clearing_price, v => `${v.toFixed(3)} (${c.clearing_yield_pct.toFixed(3)}%)`);
+      animateKpi('kpiElast', c.point_price_elasticity_at_clearing.toFixed(3), c.point_price_elasticity_at_clearing, v => v.toFixed(3));
+
+      document.getElementById('btcTag').textContent = `Bid/Cover: ${c.bid_to_cover.toFixed(2)}x`;
+      document.getElementById('cfCountTag').textContent = `${p.cash_flows.length} cash flows`;
+      if (p.option_adjusted_price !== null) {
+        document.getElementById('kpiDirtySub').textContent = `OAS Dirty: ${p.option_adjusted_price.toFixed(4)}`;
+      } else {
+        document.getElementById('kpiDirtySub').textContent = 'PV at Settlement';
+      }
+
+      document.getElementById('cfBody').innerHTML = p.cash_flows.map(cf => `
         <tr>
           <td>${cf.period}${cf.is_stub ? '*' : ''}</td>
           <td>${cf.payment_date}</td>
@@ -304,8 +846,8 @@
         </tr>
       `).join('');
 
-      renderChart(c.curve_samples, c.issue_size_units, c.clearing_price);
-      status.textContent = `Valued ${p.isin} (${p.cash_flows.length} cash flows) • Bid-to-Cover: ${c.bid_to_cover.toFixed(2)}x`;
+      setCashFlowsFor3D(p.cash_flows);
+      status.textContent = `Valued ${p.isin} • YTM=${p.ytm_pct.toFixed(3)}% • Proceeds=${c.issuer_proceeds.toLocaleString()}`;
     } catch (err) {
       status.className = 'status err';
       status.textContent = err.message;
@@ -314,17 +856,33 @@
 
   async function runBench() {
     const box = document.getElementById('benchBox');
+    box.className = 'bench-box show';
     box.textContent = 'Running 10,000-bond adversarial SIMD stress benchmark...';
     const res = await fetch('/api/benchmark', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({count: 10000})
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: 10000 })
     });
     const m = await res.json();
     box.innerHTML = `
-      <strong>10,000 Out-of-Sample Bonds:</strong> ${m.peak_throughput_bonds_per_sec.toLocaleString()} bonds/sec |
-      250-bond p99=${m.batch_250_latency_ms.p99}ms |
-      Decimal Parity Error: ${m.max_decimal_vs_vectorized_parity_error.toExponential(2)}
+      <strong>10,000 Out-of-Sample Bonds:</strong><br/>
+      Throughput: <span style="color:var(--green)">${m.peak_throughput_bonds_per_sec.toLocaleString()} bonds/sec</span><br/>
+      250-Bond Latency: p50=${m.batch_250_latency_ms.p50}ms • p99=${m.batch_250_latency_ms.p99}ms<br/>
+      Decimal(28) Parity Err: ${m.max_decimal_vs_vectorized_parity_error.toExponential(2)}
     `;
   }
+
+  document.getElementById('btnNegYield').onclick = () => {
+    document.getElementById('marketYtm').value = '-0.0150';
+    runPricing();
+  };
+  document.getElementById('btnDemandShock').onclick = () => {
+    document.getElementById('demandMult').value = '0.70';
+    runPricing();
+  };
+  document.getElementById('btnRateShock').onclick = () => {
+    document.getElementById('curveShift').value = '200';
+    document.getElementById('marketYtm').value = '';
+    runPricing();
+  };
 
   document.getElementById('priceBtn').onclick = runPricing;
   document.getElementById('benchBtn').onclick = runBench;

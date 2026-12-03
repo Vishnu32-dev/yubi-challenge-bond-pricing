@@ -100,14 +100,22 @@ class BondSpec:
     issue_size_units: int = 1_000_000
 
     def __post_init__(self) -> None:
+        if not self.isin or not self.isin.strip():
+            raise ValueError("Bond isin must be non-empty")
         if self.maturity_date <= self.issue_date:
             raise ValueError(
                 f"Bond {self.isin}: maturity_date ({self.maturity_date}) must be after issue_date ({self.issue_date})"
             )
-        if self.face_value <= Decimal("0"):
-            raise ValueError(f"Bond {self.isin}: face_value must be positive")
+        if not self.face_value.is_finite() or self.face_value <= Decimal("0"):
+            raise ValueError(f"Bond {self.isin}: face_value must be finite and positive")
+        if not self.coupon_rate.is_finite() or self.coupon_rate < Decimal("0"):
+            raise ValueError(f"Bond {self.isin}: coupon_rate must be finite and non-negative")
+        if not self.spread_bps.is_finite():
+            raise ValueError(f"Bond {self.isin}: spread_bps must be finite")
         if self.ex_dividend_days < 0:
             raise ValueError(f"Bond {self.isin}: ex_dividend_days cannot be negative")
+        if self.issue_size_units <= 0:
+            raise ValueError(f"Bond {self.isin}: issue_size_units must be positive")
         if self.coupon_type == CouponType.ZERO_COUPON and self.coupon_rate != Decimal("0"):
             raise ValueError(f"Bond {self.isin}: ZERO_COUPON bond must have coupon_rate == 0")
         if self.amortization_schedule:

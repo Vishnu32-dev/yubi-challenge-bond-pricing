@@ -104,8 +104,8 @@ def price_batch_vectorized(
         raise ValueError("Vectorized pricing requires (1 + y/freq) > 0 for all bonds")
 
     periods = freqs_col * matrix.times
-    # exp(-periods * log(bases)) is numerically faster and matches pow(bases, -periods) cleanly
-    dfs = np.where(matrix.mask, np.exp(-periods * np.log(bases)), 0.0)
+    log_dfs = np.clip(-periods * np.log(bases), -700.0, 700.0)
+    dfs = np.where(matrix.mask, np.exp(log_dfs), 0.0)
     pvs = matrix.cash_flows * dfs
 
     dirty = np.sum(pvs, axis=1)
@@ -120,13 +120,15 @@ def price_batch_vectorized(
     mod_dur = mac_dur / base_1d
     convexity = np.where(dirty > 0.0, weighted_conv / (safe_dirty * (base_1d ** 2)), 0.0)
 
-    # Central 1bp DV01
+    # Central 1bp DV01 with safe boundary clamp near y == -freq
     bp = 0.0001
     bases_up = 1.0 + ((y + bp)[:, None] / freqs_col)
-    bases_dn = 1.0 + ((y - bp)[:, None] / freqs_col)
-    p_up = np.sum(matrix.cash_flows * np.where(matrix.mask, np.exp(-periods * np.log(bases_up)), 0.0), axis=1)
-    p_dn = np.sum(matrix.cash_flows * np.where(matrix.mask, np.exp(-periods * np.log(bases_dn)), 0.0), axis=1)
-    dv01 = (p_dn - p_up) * 0.5
+    y_dn = np.maximum(y - bp, -matrix.freqs * 0.999999)
+    bases_dn = 1.0 + (y_dn[:, None] / freqs_col)
+    p_up = np.sum(matrix.cash_flows * np.where(matrix.mask, np.exp(np.clip(-periods * np.log(bases_up), -700.0, 700.0)), 0.0), axis=1)
+    p_dn = np.sum(matrix.cash_flows * np.where(matrix.mask, np.exp(np.clip(-periods * np.log(bases_dn), -700.0, 700.0)), 0.0), axis=1)
+    denom_bp = np.where(y - bp > -matrix.freqs * 0.999999, 2.0, 1.0 + (y - y_dn) / bp)
+    dv01 = (p_dn - p_up) / denom_bp
 
     elapsed = max(1e-9, time.perf_counter() - t0)
     return BatchPricingOutput(
@@ -153,14 +155,16 @@ def solve_ytm_batch_vectorized(
     freqs_col = matrix.freqs[:, None]
 
     low = -matrix.freqs + 1e-4
-    high = np.full(len(matrix.isins), 2.0, dtype=np.float64)
-    y = np.clip(np.where(matrix.coupon_rates > 0.0, matrix.coupon_rates, 0.07), low + 1e-3, high - 1e-3)
+    high = np.full(len(matrix.isins), 50.0, dtype=np.float64)
+    y = np.clip(np.where(matrix.coupon_rates > 0.0, matrix.coupon_rates, 0.07), np.maximum(low + 1e-3, -0.5), 2.0)
 
-    has_flows = np.any(matrix.mask, axis=1)
+    has_flows = np.any(matrix.mask, axis=1) & (targets > 0.0)
+    y = np.where(has_flows, y, 0.0)
     for _ in range(max_iter):
         bases = 1.0 + (y[:, None] / freqs_col)
         periods = freqs_col * matrix.times
-        dfs = np.where(matrix.mask, np.exp(-periods * np.log(bases)), 0.0)
+        log_dfs = np.clip(-periods * np.log(bases), -700.0, 700.0)
+        dfs = np.where(matrix.mask, np.exp(log_dfs), 0.0)
         pvs = matrix.cash_flows * dfs
         val = np.sum(pvs, axis=1) - targets
         if np.all(np.where(has_flows, np.abs(val) <= tol, True)):
@@ -170,9 +174,9 @@ def solve_ytm_batch_vectorized(
         low = np.where(val > 0.0, np.maximum(low, y), low)
         high = np.where(val < 0.0, np.minimum(high, y), high)
 
-        safe_deriv = np.where(deriv != 0.0, deriv, 1.0)
-        newton_cand = np.where(deriv != 0.0, y - (val / safe_deriv), (low + high) * 0.5)
-        valid_newton = (deriv != 0.0) & (newton_cand > low) & (newton_cand < high)
+        safe_deriv = np.where((deriv != 0.0) & np.isfinite(deriv), deriv, 1.0)
+        newton_cand = y - (val / safe_deriv)
+        valid_newton = (deriv != 0.0) & np.isfinite(newton_cand) & (newton_cand > low) & (newton_cand < high)
         y = np.where(has_flows, np.where(valid_newton, newton_cand, (low + high) * 0.5), 0.0)
 
     return y

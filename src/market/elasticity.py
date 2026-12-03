@@ -82,6 +82,8 @@ class DemandElasticityModel:
         )
 
     def total_demand(self, price: float, stress_multiplier: float = 1.0) -> float:
+        if stress_multiplier < 0.0 or not math.isfinite(stress_multiplier):
+            raise ValueError(f"stress_multiplier must be finite and >= 0, got {stress_multiplier}")
         return sum(c.demand_at_price(price, stress_multiplier=stress_multiplier) for c in self.cohorts)
 
     def point_price_elasticity(self, price: float, stress_multiplier: float = 1.0) -> float:
@@ -172,7 +174,7 @@ class DemandElasticityModel:
                     allocated_units=round(alloc, 2),
                     point_price_elasticity=round(eps_p, 6),
                     yield_elasticity=round(eps_y, 6),
-                    issuer_proceeds=round((p / 100.0) * alloc, 2),
+                    issuer_proceeds=round(p * alloc, 2),
                     bid_to_cover=round(q / float(issue_size_units), 4),
                 )
             )
@@ -185,6 +187,6 @@ class DemandElasticityModel:
             allocated_units=round(alloc_star, 2),
             bid_to_cover=round(q_star / float(issue_size_units), 4),
             point_price_elasticity_at_clearing=round(eps_star, 6),
-            issuer_proceeds=round((p_star / 100.0) * alloc_star, 2),
+            issuer_proceeds=round(p_star * alloc_star, 2),
             curve_samples=tuple(samples),
         )
