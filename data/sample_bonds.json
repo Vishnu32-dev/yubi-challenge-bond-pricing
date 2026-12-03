@@ -1,0 +1,113 @@
+{
+  "settlement_date": "2026-12-07",
+  "bonds": [
+    {
+      "isin": "IN0020240019",
+      "name": "7.18% GS 2033 Sovereign Benchmark",
+      "issue_date": "2023-08-14",
+      "maturity_date": "2033-08-14",
+      "face_value": "100.00",
+      "coupon_rate": "0.0718",
+      "frequency": 2,
+      "day_count": "30E/360",
+      "bdc": "MODIFIED_FOLLOWING",
+      "calendar_id": "IN_MUMBAI",
+      "coupon_type": "FIXED",
+      "stub_type": "SHORT_FRONT",
+      "market_ytm": "0.0712",
+      "issue_size_units": 2000000
+    },
+    {
+      "isin": "INE002A08641",
+      "name": "AAA NBFC Senior Secured NCD 2030",
+      "issue_date": "2024-05-10",
+      "maturity_date": "2030-05-10",
+      "face_value": "100.00",
+      "coupon_rate": "0.0845",
+      "frequency": 1,
+      "day_count": "ACT/365F",
+      "bdc": "MODIFIED_FOLLOWING",
+      "calendar_id": "IN_MUMBAI",
+      "coupon_type": "FIXED",
+      "stub_type": "SHORT_FRONT",
+      "market_ytm": "0.0815",
+      "issue_size_units": 1500000
+    },
+    {
+      "isin": "INE756I07ER2",
+      "name": "Amortizing Infra Pool Tranche A",
+      "issue_date": "2025-02-28",
+      "maturity_date": "2029-02-28",
+      "face_value": "100.00",
+      "coupon_rate": "0.0920",
+      "frequency": 4,
+      "day_count": "ACT/ACT_ISDA",
+      "bdc": "FOLLOWING",
+      "calendar_id": "IN_MUMBAI",
+      "coupon_type": "FIXED",
+      "stub_type": "SHORT_FRONT",
+      "amortization_schedule": [
+        {"payment_date": "2027-02-28", "principal_fraction": "0.25"},
+        {"payment_date": "2028-02-29", "principal_fraction": "0.25"},
+        {"payment_date": "2029-02-28", "principal_fraction": "0.50"}
+      ],
+      "market_ytm": "0.0890",
+      "issue_size_units": 1000000
+    },
+    {
+      "isin": "INE090A08UF4",
+      "name": "Step-Up Tier-II Subordinated Bond",
+      "issue_date": "2024-03-15",
+      "maturity_date": "2034-03-15",
+      "face_value": "100.00",
+      "coupon_rate": "0.0825",
+      "frequency": 2,
+      "day_count": "ACT/ACT_ICMA",
+      "bdc": "MODIFIED_FOLLOWING",
+      "calendar_id": "IN_MUMBAI",
+      "coupon_type": "STEP_UP",
+      "stub_type": "SHORT_FRONT",
+      "step_schedule": [
+        {"effective_date": "2029-03-15", "annual_rate": "0.0950"}
+      ],
+      "embedded_options": [
+        {"option_type": "CALL", "exercise_date": "2029-03-15", "strike_price": "100.00"}
+      ],
+      "market_ytm": "0.0840",
+      "issue_size_units": 800000
+    },
+    {
+      "isin": "INE134E08MN7",
+      "name": "Zero-Coupon Deep Discount Infra Note",
+      "issue_date": "2024-01-20",
+      "maturity_date": "2031-01-20",
+      "face_value": "100.00",
+      "coupon_rate": "0.0000",
+      "frequency": 0,
+      "day_count": "ACT/365F",
+      "bdc": "MODIFIED_FOLLOWING",
+      "calendar_id": "IN_MUMBAI",
+      "coupon_type": "ZERO_COUPON",
+      "stub_type": "NONE",
+      "market_ytm": "0.0785",
+      "issue_size_units": 1200000
+    },
+    {
+      "isin": "INE514E08FR1",
+      "name": "MIBOR+145bps Floating Rate Debenture",
+      "issue_date": "2025-06-15",
+      "maturity_date": "2028-12-15",
+      "face_value": "100.00",
+      "coupon_rate": "0.0680",
+      "frequency": 4,
+      "day_count": "ACT/360",
+      "bdc": "MODIFIED_FOLLOWING",
+      "calendar_id": "IN_MUMBAI",
+      "coupon_type": "FLOATING",
+      "spread_bps": "145",
+      "stub_type": "SHORT_FRONT",
+      "market_ytm": "0.0810",
+      "issue_size_units": 900000
+    }
+  ]
+}

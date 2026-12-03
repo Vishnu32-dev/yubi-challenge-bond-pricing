@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yubi Fixed-Income Pricing &amp; Elasticity Workstation</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .badge {
+      background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .card h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.86rem;
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    button {
+      flex: 1; background: var(--accent); color: #082f49; font-weight: 700;
+      border: none; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 0.86rem;
+    }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    button:hover { opacity: 0.92; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .label { font-size: 0.74rem; color: var(--muted); }
+    .kpi .value { font-size: 1.25rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    svg.chart { width: 100%; height: 220px; background: #0f172a; border-radius: 8px; border: 1px solid var(--border); }
+    .table-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; }
+    th:first-child, td:first-child { text-align: left; }
+    .status { font-size: 0.82rem; color: var(--green); margin-top: 8px; min-height: 20px; }
+    .status.err { color: var(--red); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Yubi High-Precision Bond Pricing &amp; Elasticity Engine</h1>
+      <div style="font-size:0.84rem; color:var(--muted);">Deterministic Decimal(28) Reference Oracle + SIMD Batch Kernel + Institutional Demand Clearing</div>
+    </div>
+    <span class="badge">Problem 1 • Institutional Fixed Income</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Term Sheet &amp; Market Controls</h2>
+      <div style="margin-bottom:10px;">
+        <label>Load Sample Instrument</label>
+        <select id="presetSelect"></select>
+      </div>
+      <div class="form-grid">
+        <div><label>ISIN</label><input id="isin" value="IN0020240019" /></div>
+        <div><label>Settlement Date</label><input id="settlementDate" type="date" value="2026-12-07" /></div>
+        <div><label>Issue Date</label><input id="issueDate" type="date" value="2023-08-14" /></div>
+        <div><label>Maturity Date</label><input id="maturityDate" type="date" value="2033-08-14" /></div>
+        <div><label>Coupon Rate (dec)</label><input id="couponRate" type="number" step="0.0001" value="0.0718" /></div>
+        <div><label>Market YTM (dec)</label><input id="marketYtm" type="number" step="0.0001" value="0.0712" /></div>
+        <div>
+          <label>Frequency</label>
+          <select id="frequency">
+            <option value="2" selected>Semi-Annual (2)</option>
+            <option value="1">Annual (1)</option>
+            <option value="4">Quarterly (4)</option>
+            <option value="12">Monthly (12)</option>
+            <option value="0">Zero-Coupon (0)</option>
+          </select>
+        </div>
+        <div>
+          <label>Day Count</label>
+          <select id="dayCount">
+            <option value="ACT/ACT_ICMA">ACT/ACT_ICMA</option>
+            <option value="ACT/ACT_ISDA">ACT/ACT_ISDA</option>
+            <option value="ACT/365F">ACT/365F</option>
+            <option value="ACT/360">ACT/360</option>
+            <option value="30/360_US">30/360_US</option>
+            <option value="30E/360" selected>30E/360</option>
+          </select>
+        </div>
+        <div>
+          <label>Business Day Conv.</label>
+          <select id="bdc">
+            <option value="MODIFIED_FOLLOWING" selected>Modified Following</option>
+            <option value="FOLLOWING">Following</option>
+            <option value="PRECEDING">Preceding</option>
+            <option value="UNADJUSTED">Unadjusted</option>
+          </select>
+        </div>
+        <div>
+          <label>Calendar</label>
+          <select id="calendarId">
+            <option value="IN_MUMBAI" selected>IN_MUMBAI</option>
+            <option value="US_NY">US_NY</option>
+            <option value="TARGET">TARGET</option>
+            <option value="NONE">NONE</option>
+          </select>
+        </div>
+        <div><label>Curve Shift (bps)</label><input id="curveShift" type="number" step="5" value="0" /></div>
+        <div><label>Demand Multiplier</label><input id="demandMult" type="number" step="0.05" value="1.00" /></div>
+      </div>
+      <div class="btn-row">
+        <button id="priceBtn">Price &amp; Clear Book</button>
+        <button id="benchBtn" class="secondary">Run 10k Stress</button>
+      </div>
+      <div id="statusMsg" class="status"></div>
+      <div id="benchBox" style="margin-top:12px; font-size:0.8rem; color:var(--muted);"></div>
+    </div>
+
+    <div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Dirty Price</div><div id="kpiDirty" class="value">—</div></div>
+        <div class="kpi"><div class="label">Clean Price</div><div id="kpiClean" class="value">—</div></div>
+        <div class="kpi"><div class="label">Accrued Interest</div><div id="kpiAccrued" class="value">—</div></div>
+        <div class="kpi"><div class="label">Modified Duration / DV01</div><div id="kpiDur" class="value">—</div></div>
+        <div class="kpi"><div class="label">Convexity</div><div id="kpiConv" class="value">—</div></div>
+        <div class="kpi"><div class="label">Z-Spread (bps)</div><div id="kpiZ" class="value">—</div></div>
+        <div class="kpi"><div class="label">Clearing Price / Yield</div><div id="kpiClear" class="value">—</div></div>
+        <div class="kpi"><div class="label">Price Elasticity (ε)</div><div id="kpiElast" class="value">—</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Price Elasticity of Demand Curve Q(P)</h2>
+          <svg id="demandChart" class="chart" viewBox="0 0 500 220"></svg>
+        </div>
+        <div class="card">
+          <h2>Cash-Flow Schedule (Adjusted Dates)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Pay Date</th><th>DCF</th><th>Coupon</th><th>Principal</th><th>Total</th></tr>
+              </thead>
+              <tbody id="cfBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let samplePayload = null;
+  let activeExtra = {};
+
+  async function loadSamples() {
+    const res = await fetch('/api/sample');
+    samplePayload = await res.json();
+    const sel = document.getElementById('presetSelect');
+    sel.innerHTML = '';
+    samplePayload.bonds.forEach((b, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${b.isin} — ${b.name}`;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => applyPreset(Number(sel.value));
+    applyPreset(0);
+  }
+
+  function applyPreset(idx) {
+    const b = samplePayload.bonds[idx];
+    document.getElementById('settlementDate').value = samplePayload.settlement_date;
+    document.getElementById('isin').value = b.isin;
+    document.getElementById('issueDate').value = b.issue_date;
+    document.getElementById('maturityDate').value = b.maturity_date;
+    document.getElementById('couponRate').value = b.coupon_rate;
+    document.getElementById('marketYtm').value = b.market_ytm || '';
+    document.getElementById('frequency').value = String(b.frequency);
+    document.getElementById('dayCount').value = b.day_count;
+    document.getElementById('bdc').value = b.bdc;
+    document.getElementById('calendarId').value = b.calendar_id;
+    activeExtra = {
+      coupon_type: b.coupon_type || 'FIXED',
+      stub_type: b.stub_type || 'SHORT_FRONT',
+      spread_bps: b.spread_bps || '0',
+      step_schedule: b.step_schedule || [],
+      amortization_schedule: b.amortization_schedule || [],
+      embedded_options: b.embedded_options || [],
+      issue_size_units: b.issue_size_units || 1000000
+    };
+    runPricing();
+  }
+
+  function renderChart(samples, issueSize, clearingPrice) {
+    const svg = document.getElementById('demandChart');
+    const W = 500, H = 220, pad = 34;
+    const xs = samples.map(s => s.price);
+    const ys = samples.map(s => s.total_demand_units);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const maxY = Math.max(issueSize * 1.15, ...ys);
+    const mapX = x => pad + ((x - minX) / Math.max(1e-6, maxX - minX)) * (W - 2 * pad);
+    const mapY = y => H - pad - (y / Math.max(1e-6, maxY)) * (H - 2 * pad);
+
+    const pathD = samples.map((s, i) => `${i === 0 ? 'M' : 'L'} ${mapX(s.price).toFixed(1)} ${mapY(s.total_demand_units).toFixed(1)}`).join(' ');
+    const supplyY = mapY(issueSize).toFixed(1);
+    const clearX = mapX(clearingPrice).toFixed(1);
+
+    svg.innerHTML = `
+      <line x1="${pad}" y1="${supplyY}" x2="${W - pad}" y2="${supplyY}" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.5"/>
+      <text x="${W - pad - 120}" y="${Number(supplyY) - 6}" fill="#fbbf24" font-size="11">Issue Size (${(issueSize/1e6).toFixed(2)}M)</text>
+      <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+      <line x1="${clearX}" y1="${pad}" x2="${clearX}" y2="${H - pad}" stroke="#34d399" stroke-dasharray="3,3" stroke-width="1.5"/>
+      <circle cx="${clearX}" cy="${supplyY}" r="4.5" fill="#34d399"/>
+      <text x="${pad}" y="${H - 10}" fill="#94a3b8" font-size="11">Price ${minX.toFixed(1)} → ${maxX.toFixed(1)} | Clearing P* = ${clearingPrice.toFixed(3)}</text>
+    `;
+  }
+
+  async function runPricing() {
+    const status = document.getElementById('statusMsg');
+    status.className = 'status';
+    status.textContent = 'Computing exact Decimal(28) valuation & demand clearing...';
+    const freq = Number(document.getElementById('frequency').value);
+    const couponType = freq === 0 ? 'ZERO_COUPON' : (activeExtra.coupon_type === 'ZERO_COUPON' ? 'FIXED' : (activeExtra.coupon_type || 'FIXED'));
+
+    const body = {
+      settlement_date: document.getElementById('settlementDate').value,
+      market_ytm: document.getElementById('marketYtm').value,
+      curve_shift_bps: document.getElementById('curveShift').value,
+      demand_stress_multiplier: Number(document.getElementById('demandMult').value || 1.0),
+      bond: {
+        ...activeExtra,
+        isin: document.getElementById('isin').value,
+        issue_date: document.getElementById('issueDate').value,
+        maturity_date: document.getElementById('maturityDate').value,
+        coupon_rate: freq === 0 ? '0' : document.getElementById('couponRate').value,
+        frequency: freq,
+        day_count: document.getElementById('dayCount').value,
+        bdc: document.getElementById('bdc').value,
+        calendar_id: document.getElementById('calendarId').value,
+        coupon_type: couponType
+      }
+    };
+
+    try {
+      const res = await fetch('/api/price', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Pricing failed');
+
+      const p = data.pricing;
+      const c = data.market_clearing;
+      document.getElementById('kpiDirty').textContent = p.dirty_price.toFixed(4);
+      document.getElementById('kpiClean').textContent = p.clean_price.toFixed(4);
+      document.getElementById('kpiAccrued').textContent = p.accrued_interest.toFixed(4);
+      document.getElementById('kpiDur').textContent = `${p.modified_duration.toFixed(3)} / ${p.dv01.toFixed(4)}`;
+      document.getElementById('kpiConv').textContent = p.convexity.toFixed(3);
+      document.getElementById('kpiZ').textContent = p.z_spread_bps !== null ? `${p.z_spread_bps.toFixed(2)} bps` : '—';
+      document.getElementById('kpiClear').textContent = `${c.clearing_price.toFixed(3)} (${c.clearing_yield_pct.toFixed(3)}%)`;
+      document.getElementById('kpiElast').textContent = c.point_price_elasticity_at_clearing.toFixed(3);
+
+      const tbody = document.getElementById('cfBody');
+      tbody.innerHTML = p.cash_flows.map(cf => `
+        <tr>
+          <td>${cf.period}${cf.is_stub ? '*' : ''}</td>
+          <td>${cf.payment_date}</td>
+          <td>${cf.dcf.toFixed(4)}</td>
+          <td>${cf.coupon_amount.toFixed(4)}</td>
+          <td>${cf.principal_amount.toFixed(2)}</td>
+          <td>${cf.total_amount.toFixed(4)}</td>
+        </tr>
+      `).join('');
+
+      renderChart(c.curve_samples, c.issue_size_units, c.clearing_price);
+      status.textContent = `Valued ${p.isin} (${p.cash_flows.length} cash flows) • Bid-to-Cover: ${c.bid_to_cover.toFixed(2)}x`;
+    } catch (err) {
+      status.className = 'status err';
+      status.textContent = err.message;
+    }
+  }
+
+  async function runBench() {
+    const box = document.getElementById('benchBox');
+    box.textContent = 'Running 10,000-bond adversarial SIMD stress benchmark...';
+    const res = await fetch('/api/benchmark', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({count: 10000})
+    });
+    const m = await res.json();
+    box.innerHTML = `
+      <strong>10,000 Out-of-Sample Bonds:</strong> ${m.peak_throughput_bonds_per_sec.toLocaleString()} bonds/sec |
+      250-bond p99=${m.batch_250_latency_ms.p99}ms |
+      Decimal Parity Error: ${m.max_decimal_vs_vectorized_parity_error.toExponential(2)}
+    `;
+  }
+
+  document.getElementById('priceBtn').onclick = runPricing;
+  document.getElementById('benchBtn').onclick = runBench;
+  loadSamples();
+</script>
+</body>
+</html>
